@@ -408,10 +408,13 @@ function addScaleChild(bridgeId) {
   womanPart(greyWoman,new THREE.SphereGeometry(.115,14,12),greyHair,[0,1.43,-.105],[1.35,1.35,.72]);
   womanPart(greyWoman,new THREE.SphereGeometry(.105,14,12),greyHair,[-.145,1.43,-.015],[.88,1.45,.82]);
   womanPart(greyWoman,new THREE.SphereGeometry(.105,14,12),greyHair,[.145,1.43,-.015],[.88,1.45,.82]);
-  womanPart(greyWoman,new THREE.SphereGeometry(.10,12,10),greyHair,[0,1.54,.105],[1.35,.55,.42]);
-  for(const x of [-.052,.052]) womanPart(greyWoman,new THREE.SphereGeometry(.014,8,7),coatDark,[x,1.58,.14]);
-  womanPart(greyWoman,new THREE.SphereGeometry(.018,8,7),paleSkin,[0,1.535,.145],[1,.7,.7]);
-  addGlasses(greyWoman,1.585,.155);
+  // Stirnfransen liegen oberhalb der Augen; keine dunklen Mantel-Farbflächen im unteren Gesicht.
+  womanPart(greyWoman,new THREE.SphereGeometry(.10,12,10),greyHair,[0,1.70,.075],[1.25,.42,.34]);
+  const faceEye=new THREE.MeshStandardMaterial({color:'#302a28',roughness:.8});
+  for(const x of [-.052,.052]) womanPart(greyWoman,new THREE.SphereGeometry(.012,8,7),faceEye,[x,1.585,.143]);
+  womanPart(greyWoman,new THREE.SphereGeometry(.014,8,7),paleSkin,[0,1.545,.151],[1,.7,.7]);
+  womanPart(greyWoman,new THREE.BoxGeometry(.035,.009,.008),faceEye,[0,1.505,.148]);
+  addGlasses(greyWoman,1.59,.16);
   greyWoman.position.set(.92,deckTop,-.30);
   activeBridgeGroup.add(greyWoman);
 
@@ -429,16 +432,27 @@ function buildBridgeModel(bridge) {
   const green=new THREE.MeshStandardMaterial({color:'#5d806c',roughness:.9});
   const id=bridge.id;
   if(id==='puppenbruecke'){
-    // Slightly crowned roadway and substantial masonry supports, avoiding a flat slab silhouette.
+    // Ein flacher, durchgehender Natursteinbogen mit massiven seitlichen Stirnwänden.
     deck(17,3.25,2.25,stone);
-    for(const x of [-5.4,0,5.4]){
-      box(1.15,2.45,3.35,darkStone,[x,.78,0]);
-      box(1.5,.28,3.55,paleStone,[x,2.02,0]);
-      box(1.28,.22,3.42,stone,[x,2.27,0]);
+    const puppetArchMat=new THREE.MeshStandardMaterial({color:'#77736b',roughness:.97});
+    for(const z of [-1.22,1.22]){
+      const arch=[];
+      for(let i=0;i<=48;i++){
+        const x=-8.5+i*17/48;
+        const y=.18+1.68*Math.sin(Math.PI*i/48);
+        arch.push([x,y,z]);
+      }
+      tube(arch,.30,puppetArchMat);
+      // Steinernes Zwickelmauerwerk oberhalb des Bogens.
+      for(let i=0;i<28;i++){
+        const x=-8.15+i*.60;
+        const y=.18+1.68*Math.sin(Math.PI*((x+8.5)/17));
+        const height=Math.max(.12,1.98-y);
+        box(.62,height,.25,stone,[x,y+height/2,z]);
+      }
     }
-    for(const x of [-6.4,-3.2,0,3.2,6.4]){
-      cylinder(.11,.11,.5,paleStone,[x,2.72,0],activeBridgeGroup,12);
-    }
+    for(const x of [-8.35,8.35]) box(.55,2.25,3.45,darkStone,[x,.88,0]);
+    for(const x of [-6.4,-3.2,0,3.2,6.4]) cylinder(.11,.11,.5,paleStone,[x,2.72,0],activeBridgeGroup,12);
     for(const z of [-1.47,1.47]){
       box(17,.22,.2,paleStone,[0,3.05,z]);
       for(let i=0;i<=24;i++)box(.13,.82,.18,stone,[-8.1+i*.675,3.55,z]);
@@ -465,20 +479,27 @@ function buildBridgeModel(bridge) {
       for(const z of [-1.0,1.0]){
         box(.9,5.8,.85,paleStone,[x,5.15,z]);
         box(1.2,.35,1.15,darkStone,[x,8.05,z]);
-        const arch=new THREE.Mesh(new THREE.TorusGeometry(.42,.12,10,20,Math.PI),paleStone);
-        arch.position.set(x,7.65,z);activeBridgeGroup.add(arch);
+        const gothic=[];
+        for(let p=0;p<=24;p++){
+          const t=p/24;
+          const xx=t<.5?-.48+.48*(t*2):.48*(t*2-1);
+          const yy=t<.5?6.55+.98*(t*2):7.53-.98*((t-.5)*2);
+          gothic.push([x+xx,yy,z]);
+        }
+        tube(gothic,.105,paleStone);
       }
     }
   } else if(id==='tower-bridge'){
-    // Twin neo-Gothic towers with two bascules and the high-level walkways.
+    // Twin neo-Gothic towers, blue bascules, and the high-level walkways.
+    const towerBlue=new THREE.MeshStandardMaterial({color:'#315f86',metalness:.28,roughness:.68});
     for(const [x,len] of [[-5.55,6.9],[-1.05,2.1],[1.05,2.1],[5.55,6.9]]){
-      box(len,.48,3.25,steel,[x,2.18,0]);
+      box(len,.48,3.25,towerBlue,[x,2.18,0]);
       box(len,.12,3.34,white,[x,2.48,0]);
     }
     for(const x of [-4.65,4.65]){
       // Each tower is a solid, broad masonry structure rather than four isolated posts.
       box(1.95,6.5,3.15,white,[x,5.05,0]);
-      box(2.12,.32,3.34,steel,[x,8.46,0]);
+      box(2.12,.32,3.34,towerBlue,[x,8.46,0]);
       box(1.48,.24,2.75,white,[x,8.72,0]);
       for(const z of [-1.0,1.0]){
         const roof=new THREE.Mesh(new THREE.ConeGeometry(.82,1.15,4),darkStone);
@@ -486,7 +507,7 @@ function buildBridgeModel(bridge) {
       }
       // Gothic recessed openings on the visible front and rear faces.
       for(const z of [-1.59,1.59]){
-        box(.62,2.5,.035,steel,[x,5.55,z]);
+        box(.62,2.5,.035,towerBlue,[x,5.55,z]);
         const arch=new THREE.Mesh(new THREE.TorusGeometry(.31,.075,8,20,Math.PI),darkStone);
         arch.position.set(x,6.8,z); activeBridgeGroup.add(arch);
       }
@@ -494,23 +515,38 @@ function buildBridgeModel(bridge) {
     // High pedestrian walkways between the towers.
     for(const z of [-1.12,1.12]){
       box(8.7,.32,.72,white,[0,7.35,z]);
-      for(let i=0;i<=24;i++) box(.045,.72,.045,steel,[-4.25+i*(8.5/24),7.85,z]);
-      box(8.7,.12,.12,steel,[0,8.22,z]);
+      for(let i=0;i<=24;i++) box(.045,.72,.045,towerBlue,[-4.25+i*(8.5/24),7.85,z]);
+      box(8.7,.12,.12,towerBlue,[0,8.22,z]);
     }
     // Bascule pivot housings and visible split between the two leaves.
     for(const x of [-1.05,1.05]){
       cylinder(.24,.24,3.5,gold,[x,2.18,0],activeBridgeGroup,20);
       box(.12,.18,3.4,darkStone,[x,2.5,0]);
     }
-    railings(18,1.58,2.88,steel);
+    railings(18,1.58,2.88,towerBlue);
+    // Blue riveted lattice girders beneath both moving leaves.
+    for(const side of [-1,1]) for(const z of [-1.48,1.48]){
+      const x0=side<0?-8.8:2.1, x1=side<0?-1.15:8.8;
+      tube([[x0,1.88,z],[x1,1.88,z]],.105,towerBlue);
+      for(let k=0;k<8;k++){
+        const x=x0+(x1-x0)*k/8, nx=x0+(x1-x0)*(k+1)/8;
+        tube([[x,1.9,z],[nx,2.42,z]],.045,towerBlue);
+        tube([[x,2.42,z],[nx,1.9,z]],.045,towerBlue);
+      }
+    }
   } else if(id==='sydney'){
     deck(18,3.2,2.15,steel);
     const archPts=[];
     for(let i=0;i<=40;i++){const x=-8.5+i*17/40;archPts.push([x,2.8+5.2*Math.sin(Math.PI*i/40),0]);}
-    tube(archPts,.34,steel);
-    for(let i=0;i<=30;i++){
-      const x=-8.2+i*16.4/30,y=2.8+5.2*Math.sin(Math.PI*(i/30));
-      tube([[x,2.55,0],[x,y,0]],.055,steel);
+    // Two parallel arch trusses, separated across the bridge width.
+    for(const z of [-.72,.72]){
+      const arch=[];
+      for(let i=0;i<=40;i++){const x=-8.5+i*17/40;arch.push([x,2.8+5.2*Math.sin(Math.PI*i/40),z]);}
+      tube(arch,.16,steel);
+      for(let i=0;i<=30;i++){
+        const x=-8.2+i*16.4/30,y=2.8+5.2*Math.sin(Math.PI*(i/30));
+        tube([[x,2.55,z],[x,y,z]],.045,steel);
+      }
     }
     // Parallel arch ribs and transverse bracing make the steel arch read as a truss.
     for(const z of [-.72,.72]){
@@ -562,7 +598,48 @@ function buildBridgeModel(bridge) {
     }
   } else if(id==='stari-most' || id==='ponte-vecchio' || id==='charles'){
     const m=id==='stari-most'?white:stone;
-    archBridge(m,id==='stari-most'?3.4:1.7,40,18,3.2);
+    if(id==='charles'){
+      deck(18,3.2,2.35,m);
+      const archMat=new THREE.MeshStandardMaterial({color:'#827d72',roughness:.98});
+      const span=18/16;
+      for(let a=0;a<16;a++){
+        const x0=-9+a*span,x1=x0+span;
+        for(const z of [-1.08,1.08]){
+          const pts=[];
+          for(let k=0;k<=8;k++){
+            const t=k/8,x=x0+t*span;
+            pts.push([x,.20+.82*Math.sin(Math.PI*t),z]);
+          }
+          tube(pts,.16,archMat);
+        }
+        if(a<15){
+          const px=x1;
+          box(.34,1.75,2.7,darkStone,[px,1.0,0]);
+          box(.48,.22,2.95,paleStone,[px,1.93,0]);
+        }
+      }
+      for(const z of [-1.48,1.48]){
+        box(18,.22,.18,paleStone,[0,3.02,z]);
+        for(let k=0;k<=36;k++) box(.10,.48,.12,darkStone,[-8.8+k*.49,3.35,z]);
+      }
+    } else if(id==='ponte-vecchio'){
+      deck(18,3.2,2.35,m);
+      const archMat=new THREE.MeshStandardMaterial({color:'#756d61',roughness:.98});
+      for(let a=0;a<3;a++){
+        const x0=-9+a*6,x1=x0+6;
+        for(const z of [-1.08,1.08]){
+          const pts=[];
+          for(let k=0;k<=24;k++){
+            const t=k/24;pts.push([x0+t*6,.18+1.48*Math.sin(Math.PI*t),z]);
+          }
+          tube(pts,.28,archMat);
+        }
+        if(a<2){box(.72,2.05,3.0,darkStone,[x1,1.0,0]);box(.95,.22,3.2,paleStone,[x1,2.05,0]);}
+      }
+      railings(18,1.4,3.05,darkStone);
+    } else {
+      archBridge(m,1.82,48,18,3.2);
+    }
     if(id==='ponte-vecchio'){
       for(const x of [-6,-3,3,6])for(const z of [-.75,.75]){
         box(1.05,1.25,1.1,paleStone,[x,3.8,z]);
@@ -627,8 +704,8 @@ function buildBridgeModel(bridge) {
     if(id==='stari-most')box(18,.12,3.6,white,[0,2.65,0]);
   } else if(id==='millau'){
     deck(20,3.2,3.2,steel);
-    for(const x of [-8,-4,0,4,8]){
-      const h=x===0?8.5:x===-4||x===4?7.2:5.8;
+    for(const x of [-9,-6,-3,0,3,6,9]){
+      const h=x===0?8.5:x===-3||x===3?7.2:x===-6||x===6?6.4:5.8;
       box(.42,h,.42,white,[x,h/2+3.45,0]);
       for(const z of [-1.1,1.1])tube([[x,3.5,z],[x,3.5+h,z]],.055,white);
       for(const side of [-1,1])for(let k=0;k<4;k++){
@@ -638,7 +715,7 @@ function buildBridgeModel(bridge) {
     }
     railings(20,1.55,3.9,steel);
   } else if(id==='akashi'){
-    suspensionBridge('#aeb7bd',steel,20,7.6,6.2);
+    suspensionBridge('#d9e0e4',white,20,7.6,6.2);
     for(const x of [-6.2,6.2])for(const z of [-.95,.95]){
       box(.38,7.8,.35,steel,[x,6.25,z]);
       box(1.0,.22,2.2,steel,[x,10.2,0]);
@@ -646,6 +723,8 @@ function buildBridgeModel(bridge) {
   } else if(id==='forth'){
     deck(20,3.2,2.2,red);
     for(const x of [-6.2,0,6.2]){
+      box(2.35,2.8,3.2,darkStone,[x,.95,0]);
+      box(2.55,.28,3.35,paleStone,[x,2.48,0]);
       for(const z of [-1.0,1.0]){
         box(.55,7.8,.55,red,[x,6.1,z]);
         tube([[x-2.7,2.6,z],[x,9.8,z],[x+2.7,2.6,z]],.16,red);
@@ -685,8 +764,10 @@ function buildBridgeModel(bridge) {
         tube([[x,2.7,z],[nextX,nextY,z]],.035,steel);
       }
     }
-    for(const x of [-8.4,8.4]) for(const z of [-1.25,1.25]){
-      box(.65,1.8, .65,darkStone,[x,1.15,z]);
+    // Granite-faced portal pylons at the arch springings.
+    for(const x of [-8.45,8.45]) for(const z of [-1.25,1.25]){
+      box(.95,2.65,.78,paleStone,[x,1.55,z]);
+      box(1.08,.18,.9,darkStone,[x,2.92,z]);
     }
   }
   if(id==='ponte-vecchio'){
@@ -705,8 +786,8 @@ function buildBridgeModel(bridge) {
     towerRoof.position.set(0,6.25,0);towerRoof.rotation.y=Math.PI/4;activeBridgeGroup.add(towerRoof);
   }
   if(id==='millau'){
-    for(const x of [-8,-4,0,4,8]){
-      const h=x===0?8.5:x===-4||x===4?7.2:5.8;
+    for(const x of [-9,-6,-3,0,3,6,9]){
+      const h=x===0?8.5:x===-3||x===3?7.2:x===-6||x===6?6.4:5.8;
       for(const side of [-1,1]) for(let k=0;k<5;k++){
         const endX=x+side*(1.0+k*.45);
         tube([[x,3.5+h,side*.18],[endX,3.5,side*1.35]],.035,white);
@@ -877,8 +958,8 @@ function buildBridgeModel(bridge) {
   if(id==='millau'){
     // Pylon crossheads, pier caps and a continuous underside girder.
     box(20,.34,.42,darkStone,[0,3.0,0]);
-    for(const x of [-8,-4,0,4,8]){
-      const h=x===0?8.5:x===-4||x===4?7.2:5.8;
+    for(const x of [-9,-6,-3,0,3,6,9]){
+      const h=x===0?8.5:x===-3||x===3?7.2:x===-6||x===6?6.4:5.8;
       box(.72,.3,.85,white,[x,3.42+h,0]);
       box(.18,.22,3.5,steel,[x,3.85,0]);
     }
@@ -1159,7 +1240,7 @@ function speakQuiz(text){
  const synth=window.speechSynthesis;
  synth.cancel();synth.resume();
  const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang='de-DE';utterance.rate=0.96;utterance.pitch=1;
+ utterance.lang='de-DE';utterance.rate=0.82;utterance.pitch=1;
  const voice=germanVoice();if(voice)utterance.voice=voice;
  synth.speak(utterance);synth.resume();
 }
@@ -1268,7 +1349,7 @@ function speakItem(item) {
   synth.resume();
   const utterance = new SpeechSynthesisUtterance(item.narration || `${item.name}. ${item.description}`);
   utterance.lang = 'de-DE';
-  utterance.rate = 0.96;
+  utterance.rate = 0.82;
   utterance.pitch = 1.0;
   const voice = germanVoice();
   if (voice) utterance.voice = voice;
