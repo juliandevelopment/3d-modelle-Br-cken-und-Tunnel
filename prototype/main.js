@@ -933,7 +933,7 @@ function chooseBridge(id, shouldSpeak=false){
   title.textContent=bridge.name;
   type.textContent=bridge.kind+' · '+bridge.year;
   const dimensions=bridgeDimensions[bridge.id];
-  description.textContent=bridge.description+(dimensions?`\n\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
+  description.textContent=bridge.description+`\n\nKonstruktionsprinzip: ${bridgePrinciples[bridge.id] || 'Die Konstruktion leitet die Verkehrslasten über ihre tragenden Bauteile in die Widerlager und Fundamente.'}`+(dimensions?`\n\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
   listSection.hidden=!isPuppen;listDivider.hidden=!isPuppen;
@@ -1110,6 +1110,7 @@ allItems.forEach(item=>{
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown', event => {
+  if(autoplayActive){stopAutoplay();return;}
   if (event.button !== 0) return;
   const rect=renderer.domElement.getBoundingClientRect();
   pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
