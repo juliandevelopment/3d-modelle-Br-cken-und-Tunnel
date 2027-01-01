@@ -206,6 +206,72 @@ function buildScenery(id) {
   }
 }
 
+// Kleine, bewusst modellhafte Maßstabsfigur: ca. 1,20 m vom Schuh bis zu den Locken.
+function addScaleChild(bridgeId) {
+  const group = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({color:'#986343',roughness:.88});
+  const hair = new THREE.MeshStandardMaterial({color:'#30231f',roughness:.96});
+  const shirt = new THREE.MeshStandardMaterial({color:'#4c91b8',roughness:.86});
+  const trousers = new THREE.MeshStandardMaterial({color:'#344b61',roughness:.9});
+  const shoes = new THREE.MeshStandardMaterial({color:'#343638',roughness:.9});
+  const orange = new THREE.MeshStandardMaterial({color:'#f28b24',roughness:.8});
+  const dark = new THREE.MeshStandardMaterial({color:'#34251e',roughness:.9});
+  const white = new THREE.MeshStandardMaterial({color:'#fff4dc',roughness:.8});
+  function part(geometry,material,pos,scale=null,rot=null) {
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(...pos);
+    if(scale) mesh.scale.set(...scale);
+    if(rot) mesh.rotation.set(...rot);
+    mesh.castShadow=false; mesh.receiveShadow=false;
+    group.add(mesh);
+    return mesh;
+  }
+  // Schuhe, Beine und T-Shirt.
+  part(new THREE.BoxGeometry(.19,.10,.29),shoes,[-.105,.055,.015]);
+  part(new THREE.BoxGeometry(.19,.10,.29),shoes,[.105,.055,.015]);
+  part(new THREE.CapsuleGeometry(.073,.25,4,8),trousers,[-.105,.275,0]);
+  part(new THREE.CapsuleGeometry(.073,.25,4,8),trousers,[.105,.275,0]);
+  part(new THREE.BoxGeometry(.43,.40,.25),shirt,[0,.655,0]);
+  part(new THREE.CylinderGeometry(.065,.065,.09,12),skin,[0,.89,0]);
+  part(new THREE.CapsuleGeometry(.065,.25,4,8),skin,[-.265,.66,0],null,[0,0,-.22]);
+  part(new THREE.CapsuleGeometry(.065,.25,4,8),skin,[.265,.66,0],null,[0,0,.22]);
+  part(new THREE.SphereGeometry(.075,12,10),skin,[-.31,.48,.015]);
+  part(new THREE.SphereGeometry(.075,12,10),skin,[.31,.48,.015]);
+  // Kopf mit vielen kleinen Locken.
+  part(new THREE.SphereGeometry(.155,18,14),skin,[0,1.005,0]);
+  part(new THREE.SphereGeometry(.17,16,12),hair,[0,1.105,-.015],[1,.72,.95]);
+  for(let i=0;i<11;i++){
+    const a=(i/11)*Math.PI*2;
+    part(new THREE.SphereGeometry(.065,10,8),hair,[Math.cos(a)*.135,1.105+(i%2)*.025,Math.sin(a)*.105]);
+  }
+  for(const x of [-.085,-.028,.035,.095]) part(new THREE.SphereGeometry(.052,10,8),hair,[x,1.18,.015]);
+  // Gesicht zur Vorderseite (+Z).
+  for(const x of [-.052,.052]){
+    part(new THREE.SphereGeometry(.018,8,8),dark,[x,1.02,.143]);
+    part(new THREE.SphereGeometry(.007,6,6),white,[x-.004,1.026,.157]);
+  }
+  part(new THREE.SphereGeometry(.025,10,8),skin,[0,.965,.15],[1.15,.72,.7]);
+  // Orange Maus-Motiv auf dem T-Shirt.
+  part(new THREE.SphereGeometry(.073,12,10),orange,[0,.69,.132],[1,.82,.22]);
+  part(new THREE.SphereGeometry(.039,10,8),orange,[-.061,.755,.135],[1,1,.28]);
+  part(new THREE.SphereGeometry(.039,10,8),orange,[.061,.755,.135],[1,1,.28]);
+  part(new THREE.SphereGeometry(.042,10,8),orange,[0,.655,.15],[1.1,.65,.3]);
+  part(new THREE.SphereGeometry(.009,8,8),dark,[-.025,.705,.155]);
+  part(new THREE.SphereGeometry(.009,8,8),dark,[.025,.705,.155]);
+  part(new THREE.SphereGeometry(.012,8,8),dark,[0,.66,.164]);
+  // Modellfahrbahn-Höhe je Brücke; die Figur ist ungefähr 1,20 m hoch.
+  const deckTop={
+    puppenbruecke:2.60,'golden-gate':2.56,brooklyn:2.56,
+    'tower-bridge':2.48,sydney:2.56,
+    rialto:(.25+3.0*Math.sin(Math.PI*((-6.7+9)/18))+.42),
+    'ponte-vecchio':2.70,millau:3.61,akashi:2.56,
+    forth:2.61,charles:2.70,'stari-most':2.72
+  }[bridgeId] ?? 2.6;
+  group.position.set(-6.7,deckTop,.12);
+  activeBridgeGroup.add(group);
+  group.userData.isScaleFigure=true;
+}
+
 function buildBridgeModel(bridge) {
   hitTargets.length=0;
   scene.remove(activeBridgeGroup);
@@ -731,7 +797,7 @@ function buildBridgeModel(bridge) {
     }
   }
 
-  // Geometry is authored in a consistent viewing scale. Applying real-world
+  // Auf jeder Brücke dieselbe ca. 1,20 m große Kinderfigur als Maßstabsvergleich.\n  addScaleChild(id);\n\n  // Geometry is authored in a consistent viewing scale. Applying real-world
   // ratios to these schematic meshes flattened short bridges such as Puppenbrücke.
   activeBridgeGroup.scale.set(1,1,1);
 }
