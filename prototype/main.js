@@ -42,7 +42,10 @@ const darkStone = new THREE.MeshStandardMaterial({ color: '#827a6c', roughness: 
 const waterMat = new THREE.MeshStandardMaterial({ color: '#345765', roughness: 0.32, metalness: 0.08 });
 const metalMat = new THREE.MeshStandardMaterial({ color: '#454c4c', roughness: 0.65 });
 
-function addMesh(geometry, material, position, parent = scene, name = '') {
+let activeBridgeGroup = new THREE.Group();
+scene.add(activeBridgeGroup);
+
+function addMesh(geometry, material, position, parent = activeBridgeGroup, name = '') {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(...position);
   mesh.castShadow = true;
@@ -54,38 +57,190 @@ function addMesh(geometry, material, position, parent = scene, name = '') {
 function box(w,h,d,mat,pos,parent=scene){return addMesh(new THREE.BoxGeometry(w,h,d),mat,pos,parent);}
 function cylinder(rt,rb,h,mat,pos,parent=scene,segments=16){return addMesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat,pos,parent);}
 
-// Calm water plane and river banks.
-const water = addMesh(new THREE.PlaneGeometry(80, 80), waterMat, [0, -0.65, 0]);
+// Shared river environment. Individual bridges are rebuilt inside activeBridgeGroup.
+const water = addMesh(new THREE.PlaneGeometry(100, 100), waterMat, [0, -0.65, 0], scene);
 water.rotation.x = -Math.PI / 2;
-box(80, 1.2, 8, new THREE.MeshStandardMaterial({color:'#66736f'}), [0,-1.25,-8]);
-box(80, 1.2, 8, new THREE.MeshStandardMaterial({color:'#66736f'}), [0,-1.25,8]);
+box(100, 1.2, 8, new THREE.MeshStandardMaterial({color:'#66736f'}), [0,-1.25,-9],scene);
+box(100, 1.2, 8, new THREE.MeshStandardMaterial({color:'#66736f'}), [0,-1.25,9],scene);
 
-// Bridge deck and three simplified masonry arches.
-box(17, 0.62, 3.25, stone, [0, 2.25, 0]);
-box(17.2, 0.18, 3.42, paleStone, [0, 2.63, 0]);
-for (const x of [-5.4, 0, 5.4]) {
-  const pier = box(1.0, 2.55, 3.0, darkStone, [x, 0.8, 0]);
-  const cap = box(1.35, 0.22, 3.25, paleStone, [x, 2.15, 0]);
-  // Dark arch opening approximation between piers.
+function tube(points, radius, material, parent=activeBridgeGroup) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+  return addMesh(new THREE.TubeGeometry(curve, Math.max(32,points.length*8), radius, 8, false), material, [0,0,0], parent);
 }
-for (const z of [-1.47, 1.47]) {
-  box(17, 0.22, 0.2, paleStone, [0, 3.05, z]);
-  for (let i=0;i<=24;i++) {
-    const x=-8.1+i*0.675;
-    box(0.13,0.82,0.18,stone,[x,3.55,z]);
+function deck(length=18,width=2.8,y=2.2,material=stone) {
+  box(length,.55,width,material,[0,y,0]);
+  box(length+.12,.14,width+.12,paleStone,[0,y+.34,0]);
+}
+function railings(length=18,width=1.45,y=3.0,material=metalMat) {
+  for(const z of [-width,width]){
+    box(length,.14,.12,material,[0,y,z]);
+    for(let i=0;i<=Math.floor(length/.55);i++) box(.07,.72,.07,material,[-length/2+i*.55,y+.4,z]);
   }
 }
-for (const x of [-8.15,8.15]) {
-  box(0.45,0.95,3.5,paleStone,[x,3.35,0]);
-  box(0.7,0.18,3.7,darkStone,[x,3.88,0]);
+function suspensionBridge(color='#b7aa91', towerColor=paleStone, span=18, towerHeight=6.5, towerX=5.7, withStoneTowers=false) {
+  const deckMat=new THREE.MeshStandardMaterial({color,roughness:.72});
+  const cableMat=new THREE.MeshStandardMaterial({color:'#3c4548',metalness:.45,roughness:.5});
+  deck(span,2.7,2.15,deckMat);
+  for(const x of [-towerX,towerX]){
+    for(const z of [-.95,.95]) box(.42,towerHeight, .34,towerColor,[x,towerHeight/2+2.35,z]);
+    box(1.1,.32,2.3,towerColor,[x,towerHeight+2.35,0]);
+    box(.55,.28,2.3,towerColor,[x,2.5,0]);
+  }
+  for(const z of [-.95,.95]){
+    const pts=[[-span/2,3.1,z],[-towerX,towerHeight+2.55,z],[0,towerHeight+1.15,z],[towerX,towerHeight+2.55,z],[span/2,3.1,z]];
+    tube(pts,.075,cableMat);
+    for(let i=0;i<=28;i++){
+      const x=-span/2+i*span/28;
+      const sag=1.0+Math.max(0,1-Math.abs(x)/towerX)*towerHeight*.0;
+      const topY=3.1+(towerHeight-.0)*Math.max(0,1-Math.abs(x)/towerX);
+      tube([[x,2.55,z],[x,Math.max(2.9,topY),z]],.018,cableMat);
+    }
+  }
+  railings(span,1.35,2.95,cableMat);
 }
+function archBridge(material=stone, archHeight=2.5, segments=32, span=18, width=3) {
+  deck(span,width,2.35,material);
+  for(let side of [-1,1]){
+    const pts=[];
+    for(let i=0;i<=segments;i++){
+      const x=-span/2+i*span/segments;
+      const y=.1+archHeight*Math.sin(Math.PI*i/segments);
+      pts.push([x,y,side*1.05]);
+    }
+    tube(pts,.28,darkStone);
+  }
+  for(let i=0;i<=segments;i+=2){
+    const x=-span/2+i*span/segments;
+    const y=.1+archHeight*Math.sin(Math.PI*i/segments);
+    for(let z of [-1.05,1.05]) cylinder(.045,.045,2.35-y,darkStone,[x,(2.35+y)/2,z],activeBridgeGroup,8);
+  }
+  railings(span,1.4,3.05,darkStone);
+}
+function buildBridgeModel(bridge) {
+  scene.remove(activeBridgeGroup);
+  activeBridgeGroup=new THREE.Group();
+  scene.add(activeBridgeGroup);
+  const gold=new THREE.MeshStandardMaterial({color:'#c6a36a',metalness:.5,roughness:.4});
+  const red=new THREE.MeshStandardMaterial({color:'#c64e35',roughness:.65});
+  const steel=new THREE.MeshStandardMaterial({color:'#59666d',metalness:.72,roughness:.42});
+  const white=new THREE.MeshStandardMaterial({color:'#d7d1c2',roughness:.72});
+  const green=new THREE.MeshStandardMaterial({color:'#557b6d',roughness:.8});
+  const id=bridge.id;
+  if(id==='puppenbruecke'){
+    deck(17,3.25,2.25,stone);
+    for(const x of [-5.4,0,5.4]){box(1,2.55,3,darkStone,[x,.8,0]);box(1.35,.22,3.25,paleStone,[x,2.15,0]);}
+    for(const z of [-1.47,1.47]){
+      box(17,.22,.2,paleStone,[0,3.05,z]);
+      for(let i=0;i<=24;i++)box(.13,.82,.18,stone,[-8.1+i*.675,3.55,z]);
+    }
+    for(const x of [-8.15,8.15]){box(.45,.95,3.5,paleStone,[x,3.35,0]);box(.7,.18,3.7,darkStone,[x,3.88,0]);}
+    const figureXs=[-7.2,-5.15,-3.1,-1.05,1.05,3.1,5.15,7.2];
+    data.figures.forEach((item,i)=>createFigure(item,figureXs[i],i%2===0?-1.02:1.02,i));
+    const vasePositions=[[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
+    data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
+  } else if(id==='golden-gate'){
+    suspensionBridge('#c64e35',red,19,6.6,5.8);
+    // Art-Deco cross-bracing and iconic orange towers.
+    for(const x of [-5.8,5.8]){
+      for(const z of [-.96,.96]){
+        box(.16,5.4,.16,red,[x,5.1,z]);
+        box(.18,.18,2.4,red,[x,7.15,0]);
+        tube([[x,2.6,-.9],[x,5.1,0],[x,7.5,.9]],.055,red);
+      }
+    }
+  } else if(id==='brooklyn'){
+    suspensionBridge('#827c70',stone,18,5.5,5.6,true);
+    for(const x of [-5.6,5.6]){
+      for(const z of [-1.0,1.0]){
+        box(.9,5.8,.85,paleStone,[x,5.15,z]);
+        box(1.2,.35,1.15,darkStone,[x,8.05,z]);
+        const arch=new THREE.Mesh(new THREE.TorusGeometry(.42,.12,10,20,Math.PI),paleStone);
+        arch.position.set(x,7.65,z);activeBridgeGroup.add(arch);
+      }
+    }
+  } else if(id==='tower-bridge'){
+    deck(18,3.2,2.2,steel);
+    for(const x of [-4.7,4.7]){
+      for(const z of [-.9,.9]){
+        box(1.05,6.2,.85,white,[x,5.25,z]);
+        box(1.28,.28,1.1,steel,[x,8.5,z]);
+      }
+      box(1.9,.22,3.4,white,[x,6.3,0]);
+      // Decorative tower roofs
+      for(const z of [-.9,.9]){const roof=new THREE.Mesh(new THREE.ConeGeometry(.68,1.0,4),darkStone);roof.position.set(x,9.1,z);activeBridgeGroup.add(roof);}
+    }
+    for(const z of [-1.5,1.5]){tube([[-9,3,z],[-4.7,4,z],[0,3.5,z],[4.7,4,z],[9,3,z]],.045,steel);}
+    railings(18,1.55,2.95,steel);
+    box(4.2,.18,3.1,gold,[0,2.55,0]);
+  } else if(id==='sydney'){
+    deck(18,3.2,2.15,steel);
+    const archPts=[];
+    for(let i=0;i<=40;i++){const x=-8.5+i*17/40;archPts.push([x,2.8+5.2*Math.sin(Math.PI*i/40),0]);}
+    tube(archPts,.34,steel);
+    for(let i=0;i<=30;i++){
+      const x=-8.2+i*16.4/30,y=2.8+5.2*Math.sin(Math.PI*(i/30));
+      tube([[x,2.55,0],[x,y,0]],.045,steel);
+    }
+    for(const z of [-1.55,1.55])box(18,.22,.16,steel,[0,3.0,z]);
+  } else if(id==='rialto' || id==='stari-most' || id==='ponte-vecchio' || id==='charles'){
+    const m=id==='stari-most'?white:stone;
+    archBridge(m,id==='stari-most'?3.4:id==='rialto'?2.1:1.7,40,18,3.2);
+    if(id==='rialto'||id==='ponte-vecchio'){
+      for(const x of [-6,-3,3,6])for(const z of [-.75,.75]){
+        box(1.05,1.25,1.1,paleStone,[x,3.8,z]);
+        const roof=new THREE.Mesh(new THREE.ConeGeometry(.85,.55,4),darkStone);roof.position.set(x,4.7,z);activeBridgeGroup.add(roof);
+      }
+    }
+    if(id==='charles'){
+      for(const x of [-7,-4,-1,2,5,8]){
+        const plinth=box(.5,.8,.5,darkStone,[x,3.65,0]);
+        const statue=addMesh(new THREE.SphereGeometry(.22,12,10),paleStone,[x,4.25,0]);
+        cylinder(.12,.2,.55,paleStone,[x,3.85,0]);
+      }
+    }
+    if(id==='stari-most')box(18,.12,3.6,white,[0,2.65,0]);
+  } else if(id==='millau'){
+    deck(20,3.2,3.2,steel);
+    for(const x of [-8,-4,0,4,8]){
+      const h=x===0?8.5:x===-4||x===4?7.2:5.8;
+      box(.42,h,.42,white,[x,h/2+3.45,0]);
+      for(const z of [-1.1,1.1])tube([[x,3.5,z],[x,3.5+h,z]],.055,white);
+      for(const side of [-1,1])for(let k=0;k<4;k++){
+        const endX=x+(side*(.6+k*.32));
+        tube([[x,3.5+h-k*.25,0],[endX,3.5,0]],.025,steel);
+      }
+    }
+    railings(20,1.55,3.9,steel);
+  } else if(id==='akashi'){
+    suspensionBridge('#aeb7bd',steel,20,7.6,6.2);
+    for(const x of [-6.2,6.2])for(const z of [-.95,.95]){
+      box(.38,7.8,.35,steel,[x,6.25,z]);
+      box(1.0,.22,2.2,steel,[x,10.2,0]);
+    }
+  } else if(id==='forth'){
+    deck(20,3.2,2.2,red);
+    for(const x of [-6.2,0,6.2]){
+      for(const z of [-1.0,1.0]){
+        box(.55,7.8,.55,red,[x,6.1,z]);
+        tube([[x-2.7,2.6,z],[x,9.8,z],[x+2.7,2.6,z]],.16,red);
+        for(let k=0;k<8;k++){
+          const xx=x-2.4+k*.68;
+          tube([[xx,2.5,z],[x,9.8-Math.abs(xx-x)*1.5,z]],.09,red);
+        }
+      }
+      box(1.1,.35,2.7,red,[x,9.9,0]);
+    }
+    railings(20,1.5,2.95,red);
+  }
+}
+
 
 // Stylised, deliberately non-photorealistic figures on plinths.
 const hitTargets = [];
 function createFigure(item, x, z, index) {
   const group = new THREE.Group();
   group.position.set(x, 0, z);
-  scene.add(group);
+  activeBridgeGroup.add(group);
   const base = box(0.82,0.48,0.82,darkStone,[0,3.05,0],group);
   box(0.68,0.12,0.68,paleStone,[0,3.34,0],group);
   cylinder(0.23,0.29,0.52,paleStone,[0,3.68,0],group);
@@ -163,7 +318,7 @@ function createFigure(item, x, z, index) {
   return group;
 }
 function createVase(item,x,z) {
-  const group = new THREE.Group(); group.position.set(x,0,z); scene.add(group);
+  const group = new THREE.Group(); group.position.set(x,0,z); activeBridgeGroup.add(group);
   box(0.72,0.42,0.72,darkStone,[0,3.0,0],group);
   cylinder(0.24,0.3,0.18,paleStone,[0,3.3,0],group);
   cylinder(0.34,0.2,0.58,paleStone,[0,3.68,0],group);
@@ -196,11 +351,20 @@ try {
 } catch (error) {
   data = createFallbackItems();
 }
-const figureXs = [-7.2,-5.15,-3.1,-1.05,1.05,3.1,5.15,7.2];
-data.figures.forEach((item,i)=>createFigure(item,figureXs[i], i%2===0 ? -1.02 : 1.02,i));
-const vasePositions = [[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
-data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
-
+const bridgeCatalog = [
+  {id:'puppenbruecke',name:'Puppenbrücke',place:'Lübeck, Deutschland',year:'1774–1776',kind:'Historische Steinbrücke',description:'Die Lübecker Puppenbrücke ist für ihre barocken Figuren und Schmuckvasen bekannt. Die Originalskulpturen befinden sich heute im St.-Annen-Museum; auf der Brücke stehen Nachbildungen.',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke'},
+  {id:'golden-gate',name:'Golden Gate Bridge',place:'San Francisco, USA',year:'1937',kind:'Hängebrücke',description:'Die orange-rote Hängebrücke überspannt die Golden-Gate-Straße und verbindet San Francisco mit Marin County. Ihre Art-déco-Türme und die markante Farbe machen sie zu einem der bekanntesten Brückenbauwerke der Welt.',source:'https://www.goldengate.org/bridge/history-research/bridge-construction/'},
+  {id:'tower-bridge',name:'Tower Bridge',place:'London, Vereinigtes Königreich',year:'1894',kind:'Klapp- und Hängebrücke',description:'Die Tower Bridge kombiniert zwei markante neugotische Türme mit beweglichen Klappteilen, die für den Schiffsverkehr geöffnet werden können.',source:'https://www.towerbridge.org.uk/discover'},
+  {id:'brooklyn',name:'Brooklyn Bridge',place:'New York City, USA',year:'1883',kind:'Hängebrücke mit Schrägseil-Elementen',description:'Die Brooklyn Bridge verbindet Manhattan und Brooklyn. Ihre steinernen neugotischen Türme, die Stahlseile und die erhöhte Fußgängerpromenade prägen das Stadtbild.',source:'https://www.nyc.gov/html/dot/html/bridges/brooklyn_bridge.shtml'},
+  {id:'sydney',name:'Sydney Harbour Bridge',place:'Sydney, Australien',year:'1932',kind:'Stahlbogenbrücke',description:'Der gewaltige Stahlbogen über dem Hafen von Sydney ist als „The Coathanger“ bekannt und bildet zusammen mit dem Opernhaus eine weltberühmte Stadtsilhouette.',source:'https://www.nsw.gov.au/visiting-and-exploring-nsw/locations-and-attractions/sydney-harbour-bridge'},
+  {id:'rialto',name:'Rialtobrücke',place:'Venedig, Italien',year:'1591',kind:'Steinerne Bogenbrücke',description:'Die Rialtobrücke überspannt den Canal Grande mit einem einzigen breiten Steinbogen. Auf der Brücke befinden sich Geschäfte und überdachte Passagen.',source:'https://www.veneziaunica.it/en/content/rialto-bridge'},
+  {id:'ponte-vecchio',name:'Ponte Vecchio',place:'Florenz, Italien',year:'1345 (heutige Brücke)',kind:'Segmentbogenbrücke mit Gebäuden',description:'Die mittelalterliche Brücke über den Arno ist dicht mit kleinen Geschäften bebaut und gehört zu den Wahrzeichen von Florenz.',source:'https://www.feelflorence.it/en/points-interest/ponte-vecchio'},
+  {id:'millau',name:'Millau-Viadukt',place:'Millau, Frankreich',year:'2004',kind:'Schrägseilbrücke',description:'Das Millau-Viadukt überspannt das Tarn-Tal mit schlankem Fahrbahnträger, hohen Pylonen und fächerförmig angeordneten Schrägseilen.',source:'https://www.leviaducdemillau.com/en'},
+  {id:'akashi',name:'Akashi-Kaikyō-Brücke',place:'Kobe–Awaji, Japan',year:'1998',kind:'Hängebrücke',description:'Die Akashi-Kaikyō-Brücke überspannt die Akashi-Straße und zählt zu den großen Spannweiten der Welt. Ihre hohen Türme und langen Hauptkabel prägen die Silhouette.',source:'https://www.jb-honshi.co.jp/english/bridge/akashi.html'},
+  {id:'forth',name:'Forth Bridge',place:'Queensferry, Schottland',year:'1890',kind:'Stahl-Fachwerk-Auslegerbrücke',description:'Die rote Eisenbahnbrücke über den Firth of Forth ist ein Meisterwerk des genieteten Stahlfachwerkbaus und UNESCO-Welterbe.',source:'https://www.theforthbridges.org/forth-bridge/'},
+  {id:'charles',name:'Karlsbrücke',place:'Prag, Tschechien',year:'1402 (Fertigstellung)',kind:'Historische Steinbogenbrücke',description:'Die Karlsbrücke führt über die Moldau und ist berühmt für ihre steinernen Bögen, Türme und die barocken Heiligenfiguren entlang der Brüstung.',source:'https://www.prague.eu/en/object/places/93/charles-bridge-karluv-most'},
+  {id:'stari-most',name:'Stari Most',place:'Mostar, Bosnien und Herzegowina',year:'1566 / 2004 wiederaufgebaut',kind:'Steinerne Bogenbrücke',description:'Die berühmte einbogige Brücke über die Neretva wurde im 16. Jahrhundert errichtet, im Krieg zerstört und originalgetreu wiederaufgebaut.',source:'https://whc.unesco.org/en/list/946/'}
+];
 const list = document.querySelector('#object-list');
 const title = document.querySelector('#detail-title');
 const type = document.querySelector('#detail-type');
@@ -208,6 +372,37 @@ const description = document.querySelector('#detail-description');
 const source = document.querySelector('#detail-source');
 let selectedId = null;
 const allItems = [...data.figures,...data.vases];
+const bridgeSelect=document.querySelector('#bridge-select');
+const listSection=list.parentElement;
+const listDivider=listSection.previousElementSibling;
+function chooseBridge(id){
+  const bridge=bridgeCatalog.find(b=>b.id===id)||bridgeCatalog[0];
+  stopTour();
+  buildBridgeModel(bridge);
+  document.querySelector('h1').textContent=bridge.name;
+  document.querySelector('.eyebrow').textContent=bridge.place;
+  document.querySelector('.subtitle').textContent=bridge.kind+' · Baujahr '+bridge.year;
+  title.textContent=bridge.name;
+  type.textContent=bridge.kind+' · '+bridge.year;
+  description.textContent=bridge.description;
+  source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
+  const isPuppen=bridge.id==='puppenbruecke';
+  listSection.hidden=!isPuppen;listDivider.hidden=!isPuppen;
+  if(isPuppen){
+    list.innerHTML='';
+    allItems.forEach(item=>{
+      const button=document.createElement('button');
+      button.className='object-button';button.type='button';button.dataset.id=item.id;
+      button.innerHTML='<span></span><span>↗</span>';
+      button.firstElementChild.textContent=item.name;
+      button.addEventListener('click',()=>selectItem(item));
+      list.append(button);
+    });
+  }
+  camera.position.set(13,9,15);controls.target.set(0,2.5,0);controls.update();
+}
+bridgeCatalog.forEach(b=>{const option=document.createElement('option');option.value=b.id;option.textContent=b.name;bridgeSelect.append(option);});
+bridgeSelect.addEventListener('change',()=>chooseBridge(bridgeSelect.value));
 function germanVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
@@ -349,6 +544,7 @@ function resize(){
   camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
 }
 new ResizeObserver(resize).observe(viewport);resize();
+chooseBridge('puppenbruecke');
 loading.remove();
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
 animate();
