@@ -548,11 +548,8 @@ function buildBridgeModel(bridge) {
     deck(18,3.2,2.15,steel);
     const archPts=[];
     for(let i=0;i<=40;i++){const x=-8.5+i*17/40;archPts.push([x,2.8+5.2*Math.sin(Math.PI*i/40),0]);}
-    // Two parallel arch trusses, separated across the bridge width.
+    // Deck hangers connect to the two parallel arch trusses.
     for(const z of [-.72,.72]){
-      const arch=[];
-      for(let i=0;i<=40;i++){const x=-8.5+i*17/40;arch.push([x,2.8+5.2*Math.sin(Math.PI*i/40),z]);}
-      tube(arch,.16,steel);
       for(let i=0;i<=30;i++){
         const x=-8.2+i*16.4/30,y=2.8+5.2*Math.sin(Math.PI*(i/30));
         tube([[x,2.55,z],[x,y,z]],.045,steel);
@@ -600,16 +597,17 @@ function buildBridgeModel(bridge) {
     box(9.8,.14,1.85,paleStone,[0,4.18,0]);
     box(9.8,.12,.12,darkStone,[0,4.28,0]);
     // Distinct shop blocks and pitched roofs along both edges.
-    for(const x of [-6.6,-4.5,-2.4,2.4,4.5,6.6]){
+    // 24 kleine Ladenmodule: zwölf auf jeder Seite der zentralen Passage.
+    for(const x of [-7.2,-6,-4.8,-3.6,-2.4,-1.2,1.2,2.4,3.6,4.8,6,7.2]){
       const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
       for(const z of [-1.0,1.0]){
-        box(1.65,1.35,.95,archMat,[x,y+1.42,z]);
-        box(1.72,.12,1.02,paleStone,[x,y+2.13,z]);
-        box(1.78,.14,1.04,darkStone,[x,y+2.12,z]);
-        const roof=new THREE.Mesh(new THREE.ConeGeometry(.72,.62,4),darkStone);
-        roof.position.set(x,y+2.5,z); roof.rotation.y=Math.PI/4; activeBridgeGroup.add(roof);
-        box(.48,.62,.045,steel,[x,y+1.38,z+(z<0?-.49:.49)]);
-        for(const wx of [-.48,.48]) box(.07,.55,.055,darkStone,[x+wx,y+1.42,z+(z<0?-.51:.51)]);
+        box(1.02,1.28,.88,archMat,[x,y+1.39,z]);
+        box(1.08,.12,.95,paleStone,[x,y+2.06,z]);
+        box(1.12,.14,.98,darkStone,[x,y+2.05,z]);
+        const roof=new THREE.Mesh(new THREE.ConeGeometry(.48,.48,4),darkStone);
+        roof.position.set(x,y+2.35,z); roof.rotation.y=Math.PI/4; activeBridgeGroup.add(roof);
+        box(.36,.58,.045,steel,[x,y+1.38,z+(z<0?-.46:.46)]);
+        for(const wx of [-.32,.32]) box(.055,.54,.055,darkStone,[x+wx,y+1.42,z+(z<0?-.48:.48)]);
       }
     }
   } else if(id==='stari-most' || id==='ponte-vecchio' || id==='charles'){
