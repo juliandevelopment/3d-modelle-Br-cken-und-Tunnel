@@ -34,6 +34,9 @@
     .footer{margin-top:auto;padding-top:24px;color:#81919a;font-size:11px;line-height:1.5}
      #reset{position:absolute;z-index:2;top:20px;right:20px;border:1px solid #d3dce4;background:#fbf6e9df;color:#33424e;border-radius:999px;padding:9px 13px;font:500 12px 'DM Sans';cursor:pointer;backdrop-filter:blur(8px)}
     #bridge-select{position:absolute;z-index:2;top:126px;left:28px;max-width:min(330px,calc(100% - 56px));padding:10px 38px 10px 13px;border:1px solid #c9a56d;border-radius:9px;background:#fbf6e9ed;color:#263540;font:500 13px 'DM Sans';box-shadow:0 6px 24px #0005}
+    body.tour-active #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+    body.tour-active header,body.tour-active #bridge-select,body.tour-active #reset,body.tour-active .hint,body.tour-active aside{display:none!important}
+    body.tour-active #viewport{grid-column:1/-1;grid-row:1/-1;width:100%;height:100%;min-height:0}
     [hidden]{display:none!important}
     #loading{position:absolute;inset:0;display:grid;place-items:center;color:#40505c;font-size:13px;background:#fff}
     @media(max-width:760px){
@@ -79,6 +82,6 @@ header{top:max(10px,env(safe-area-inset-top));left:13px}.eyebrow{font-size:9px}h
     <div class="footer">Hinweis: Die Positionen im Prototyp sind schematisch und noch nicht maßstabsgetreu. Grundlage für die nächste Modellstufe sind verifizierte Referenzfotos und Maße.</div>
   </aside>
 </div>
-<script type="module" src="./main.js?v=20270101-6"></script>
+<script type="module" src="./main.js?v=20270101-7"></script>
 </body>
 </html>
