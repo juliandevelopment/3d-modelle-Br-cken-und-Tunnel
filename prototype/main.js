@@ -1580,7 +1580,11 @@ function playBridgeTour(item) {
         camera.lookAt(controls.target);
         renderer.render(scene,camera);
         if(raw<1) tourFrame=requestAnimationFrame(zoom);
-        else endBridgeTour();
+        else {
+          // Zwei Sekunden beim winkenden Kind verweilen, bevor die Tour endet.
+          tourFrame=0;
+          setTimeout(()=>{ if(token===tourToken) endBridgeTour(); },2000);
+        }
       }
       tourFrame=requestAnimationFrame(zoom);
     }
