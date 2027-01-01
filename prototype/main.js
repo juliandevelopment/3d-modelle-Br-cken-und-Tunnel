@@ -851,6 +851,7 @@ function buildBridgeModel(bridge) {
       }
     }
     railings(20,1.5,2.95,red);
+  }
 
   // Additional silhouette and structural details for the bridges that still
   // needed a stronger visual identity (Tower Bridge, Golden Gate and Rialto
