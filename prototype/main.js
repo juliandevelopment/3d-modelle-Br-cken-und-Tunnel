@@ -892,6 +892,21 @@ const bridgeSelect=document.querySelector('#bridge-select');
 const listSection=list.parentElement;
 const listDivider=listSection.previousElementSibling;
 
+const bridgePrinciples = {
+  'puppenbruecke':'Das Grundprinzip ist eine kurze Balken- beziehungsweise Plattenbrücke: Die Fahrbahn biegt sich unter der Last und leitet die Kräfte über Widerlager und Zwischenstützen in den Boden.',
+  'golden-gate':'Das ist eine Hängebrücke: Das Gewicht der Fahrbahn wird über senkrechte Hänger in die großen, gekrümmten Hauptkabel geleitet. Diese ziehen an den Türmen und werden an den Ufern verankert; die Türme leiten ihre Druckkräfte in die Fundamente.',
+  'tower-bridge':'Die Tower Bridge kombiniert eine bewegliche Klappbrücke mit einer festen Hängebrückenkonstruktion: Beim Öffnen drehen sich die beiden Fahrbahnhälften um ihre Lager, während Gegengewichte das Anheben erleichtern.',
+  'brooklyn':'Die Brooklyn Bridge ist eine Hängebrücke mit zusätzlichen Schrägseilen: Hauptkabel tragen die Fahrbahn über Hänger, während die steinernen Türme die Kabelkräfte als Druck in die Fundamente ableiten.',
+  'sydney':'Die Sydney Harbour Bridge ist eine Stahlbogenbrücke: Der große Bogen wird überwiegend auf Druck beansprucht und stützt die Fahrbahn über senkrechte Hänger. Die seitlichen Widerlager nehmen den Schub des Bogens auf.',
+  'rialto':'Die Rialtobrücke ist eine massive Steinbogenbrücke: Der Bogen leitet die Last hauptsächlich als Druck entlang seiner gekrümmten Form zu den Widerlagern, die den seitlichen Bogenschub aufnehmen.',
+  'ponte-vecchio':'Auch der Ponte Vecchio beruht auf dem Bogenprinzip: Seine gemauerten Bögen leiten das Gewicht als Druck zu den kräftigen Ufer- und Zwischenpfeilern; die Läden stehen auf dem darüberliegenden Brückenkörper.',
+  'millau':'Das Viadukt von Millau ist eine Schrägseilbrücke: Schräg gespannte Seile tragen die Fahrbahn direkt zu den hohen Pylonen. Die Seile stehen unter Zug, die Pylone leiten die Kräfte überwiegend als Druck nach unten.',
+  'akashi':'Die Akashi-Kaikyō-Brücke ist eine Hängebrücke: Die Fahrbahn hängt an senkrechten Hängern unter den Hauptkabeln. Die Kabel übertragen Zugkräfte zu den Verankerungen und über die Türme Druckkräfte in die Fundamente.',
+  'forth':'Die Forth Bridge ist eine Kragträger- beziehungsweise Ausleger-Fachwerkbrücke: Dreieckige Stahlstäbe bilden steife Träger, in denen einzelne Bauteile Zug oder Druck aufnehmen. Die Ausleger tragen den Mittelteil und geben die Kräfte an die Pfeiler weiter.',
+  'charles':'Die Karlsbrücke ist eine massive Steinbogenbrücke: Jeder Bogen leitet das Gewicht vor allem als Druck über seine keilförmig gefügten Steine zu den Pfeilern und Widerlagern. Die Pfeiler geben die Lasten in den Flussgrund ab.',
+  'stari-most':'Stari Most ist eine einbogige Steinbogenbrücke: Ihr schlanker Bogen trägt die Fahrbahn durch Druckkräfte, die zu den beiden massiven Uferwiderlagern geleitet werden; diese müssen den seitlichen Schub aufnehmen.'
+};
+
 const bridgeHighlights = {
   'puppenbruecke':'Besonders sind die barocken Figuren und Schmuckvasen, die der Brücke ihren Namen geben.',
   'golden-gate':'Besonders sind ihre weithin sichtbaren orange-roten Türme und die gewaltige Spannweite über dem Golden Gate.',
@@ -934,10 +949,40 @@ function chooseBridge(id, shouldSpeak=false){
     });
   }
   camera.position.set(13,9,15);controls.target.set(0,2.5,0);controls.update();
-  if(shouldSpeak) playBridgeTour({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. ${bridgeHighlights[bridge.id] || bridge.description}`});
+  if(shouldSpeak) playBridgeTour({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. Konstruktionsprinzip: ${bridgePrinciples[bridge.id] || bridge.description} ${bridgeHighlights[bridge.id] || ''}`});
 }
 bridgeCatalog.forEach(b=>{const option=document.createElement('option');option.value=b.id;option.textContent=b.name;bridgeSelect.append(option);});
 bridgeSelect.addEventListener('change',()=>chooseBridge(bridgeSelect.value,true));
+const autoplayButton=document.querySelector('#autoplay');
+async function runAutoplay(){
+  stopTour();
+  autoplayActive=true;
+  const run=++autoplayToken;
+  autoplayButton.textContent='Autoplay beenden ■';
+  autoplayButton.setAttribute('aria-pressed','true');
+  for(const bridge of bridgeCatalog){
+    if(!autoplayActive||run!==autoplayToken) break;
+    bridgeSelect.value=bridge.id;
+    chooseBridge(bridge.id,false);
+    const narration=`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. Konstruktionsprinzip: ${bridgePrinciples[bridge.id] || bridge.description} ${bridgeHighlights[bridge.id] || ''}`;
+    await playBridgeTour({name:bridge.name,narration});
+  }
+  if(run===autoplayToken){
+    autoplayActive=false;
+    autoplayButton.textContent='Alle Brücken ansehen ▶';
+    autoplayButton.setAttribute('aria-pressed','false');
+    document.body.classList.remove('tour-active');
+  }
+}
+function stopAutoplay(){
+  autoplayActive=false;
+  autoplayToken++;
+  stopTour();
+  autoplayButton.textContent='Alle Brücken ansehen ▶';
+  autoplayButton.setAttribute('aria-pressed','false');
+}
+autoplayButton.addEventListener('click',()=>autoplayActive?stopAutoplay():runAutoplay());
+window.addEventListener('keydown',event=>{if(event.key==='Escape'&&autoplayActive)stopAutoplay();});
 function germanVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
@@ -978,6 +1023,9 @@ function speakItem(item) {
 }
 let tourFrame = 0;
 let tourToken = 0;
+let tourResolve = null;
+let autoplayActive = false;
+let autoplayToken = 0;
 function endBridgeTour() {
   tourToken++;
   if(tourFrame) cancelAnimationFrame(tourFrame);
@@ -985,10 +1033,13 @@ function endBridgeTour() {
   document.body.classList.remove('tour-active');
   controls.enabled=true;
   renderer.render(scene,camera);
+  if(tourResolve){const resolve=tourResolve;tourResolve=null;resolve();}
 }
-async function playBridgeTour(item) {
+function playBridgeTour(item) {
   endBridgeTour();
   const token=++tourToken;
+  return new Promise(resolve=>{
+  tourResolve=resolve;
   const speech=speakItem(item); // Start speech synchronously inside the selection gesture (important on iOS).
   document.body.classList.add('tour-active');
   controls.enabled=false;
@@ -1031,9 +1082,8 @@ async function playBridgeTour(item) {
   speech.then(()=>{
     if(token!==tourToken) return;
     completed=true;
-    // If speech ends before the camera has completed one full revolution,
-    // let the last part finish instead of cutting the 360° movement short.
     if(performance.now()-start>=duration) endBridgeTour();
+  });
   });
 }
 
