@@ -300,9 +300,62 @@ function addScaleChild(bridgeId) {
     'ponte-vecchio':2.69,millau:3.61,akashi:2.49,
     forth:2.61,charles:2.69,'stari-most':2.69
   }[bridgeId] ?? 2.6;
-  group.position.set(-6.7,deckTop,.12);
+  // Die Maßstabsfiguren stehen nebeneinander mittig auf der Fahrbahn.
+  group.position.set(0,deckTop,.48);
   activeBridgeGroup.add(group);
   group.userData.isScaleFigure=true;
+
+  // Zweite Figur: erwachsene Frau, ca. 1,68 m groß, mit langem schwarzem Haar und Pelzmantel.
+  const woman = new THREE.Group();
+  const paleSkin = new THREE.MeshStandardMaterial({color:'#f0d1bd',roughness:.88});
+  const blackHair = new THREE.MeshStandardMaterial({color:'#171516',roughness:.96});
+  const fur = new THREE.MeshStandardMaterial({color:'#594235',roughness:1});
+  const furLight = new THREE.MeshStandardMaterial({color:'#765947',roughness:1});
+  const coatDark = new THREE.MeshStandardMaterial({color:'#342a27',roughness:.95});
+  const leggings = new THREE.MeshStandardMaterial({color:'#292a30',roughness:.92});
+  const boots = new THREE.MeshStandardMaterial({color:'#241e1c',roughness:.9});
+  function womanPart(geometry,material,pos,scale=null,rot=null){
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(...pos);
+    if(scale) mesh.scale.set(...scale);
+    if(rot) mesh.rotation.set(...rot);
+    mesh.castShadow=false; mesh.receiveShadow=false;
+    woman.add(mesh);
+    return mesh;
+  }
+  womanPart(new THREE.BoxGeometry(.20,.12,.32),boots,[-.12,.065,.02]);
+  womanPart(new THREE.BoxGeometry(.20,.12,.32),boots,[.12,.065,.02]);
+  womanPart(new THREE.CapsuleGeometry(.075,.48,4,8),leggings,[-.12,.36,0]);
+  womanPart(new THREE.CapsuleGeometry(.075,.48,4,8),leggings,[.12,.36,0]);
+  // Langer, leicht taillierter Pelzmantel mit weicher, unregelmäßiger Fellkante.
+  womanPart(new THREE.CapsuleGeometry(.25,.58,6,12),fur,[0,.91,0],[1,.93,.72]);
+  womanPart(new THREE.BoxGeometry(.13,.72,.035),coatDark,[0,.91,.184]);
+  for(let side of [-1,1]){
+    womanPart(new THREE.CapsuleGeometry(.09,.38,4,8),fur,[side*.29,1.02,0],null,[0,0,-side*.12]);
+    for(let i=0;i<7;i++){
+      const y=.58+i*.105;
+      womanPart(new THREE.SphereGeometry(.055,8,7),furLight,[side*(.235+(i%2)*.025),y,.055],[1,.8,.85]);
+    }
+  }
+  for(let i=0;i<9;i++){
+    const x=-.22+i*.055;
+    womanPart(new THREE.SphereGeometry(.045,8,7),furLight,[x,.59,.025],[1,.75,.9]);
+  }
+  // Hals, Kopf und lange schwarze Haare bis auf die Schultern und den Rücken.
+  womanPart(new THREE.CylinderGeometry(.065,.065,.12,10),paleSkin,[0,1.27,0]);
+  womanPart(new THREE.SphereGeometry(.145,16,12),paleSkin,[0,1.46,0]);
+  womanPart(new THREE.SphereGeometry(.16,14,12),blackHair,[0,1.55,-.035],[1.02,.72,1.0]);
+  womanPart(new THREE.CapsuleGeometry(.075,.62,5,8),blackHair,[-.145,1.12,-.045],null,[0,0,-.08]);
+  womanPart(new THREE.CapsuleGeometry(.075,.62,5,8),blackHair,[.145,1.12,-.045],null,[0,0,.08]);
+  womanPart(new THREE.CapsuleGeometry(.12,.52,5,8),blackHair,[0,1.02,-.16]);
+  // Gesicht zur Vorderseite (+Z).
+  for(const x of [-.052,.052]){
+    womanPart(new THREE.SphereGeometry(.014,8,7),coatDark,[x,1.47,.137]);
+  }
+  womanPart(new THREE.SphereGeometry(.018,8,7),paleSkin,[0,1.425,.14],[1,.7,.7]);
+  woman.position.set(0,deckTop,-.66);
+  activeBridgeGroup.add(woman);
+
 }
 
 function buildBridgeModel(bridge) {
