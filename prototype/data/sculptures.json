@@ -6,50 +6,73 @@
       "id": "statue_freiheit",
       "name": "Freiheit",
       "type": "allegory",
-      "description": "Weibliche Allegorie mit Krone und einer Katze zu ihren Füßen. Die Katze gehört zu den charakteristischen Attributen der Darstellung.",
-      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-freiheit/"
+      "description": "Weibliche Allegorie mit Krönchen. Zu ihren Füßen sitzt eine Katze – sie steht für Eigensinn und Unabhängigkeit.",
+      "source": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-freiheit.html",
+      "narration": "Freiheit. Die Freiheit lehnt lässig an einer Säule. Ihre Katze ist das entscheidende Erkennungszeichen: Sie symbolisiert Unabhängigkeit und Eigensinn.",
+      "referencePage": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-freiheit.html"
     },
     {
       "id": "statue_merkur",
       "name": "Merkur",
       "type": "deity",
-      "description": "Der römische Gott des Handels. Er wird mit Flügelhut und Flügelschuhen sowie einem Geldsack und einem Warenballen dargestellt.",
-      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+      "description": "Römischer Götterbote und Gott des Handels. Er trägt einen geflügelten Hut und wird mit Geldbeutel und Warenballen dargestellt.",
+      "source": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-merkur.html",
+      "narration": "Merkur. Der geflügelte Hut kennzeichnet Merkur als Götterboten. Geldbeutel und Warenballen verweisen auf seine Rolle als Gott des Handels und Schutzpatron der Kaufleute.",
+      "referencePage": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-merkur.html"
     },
     {
       "id": "statue_frieden",
       "name": "Frieden",
       "type": "allegory",
-      "description": "Allegorie des Friedens. Zum ursprünglichen Bildprogramm gehörten ein Ölzweig und eine Garbe; der Ölzweig ist an der heutigen Kopie nicht mehr erhalten.",
-      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-frieden/"
+      "description": "Weibliche Allegorie des Friedens. Eine Korngarbe zu ihren Füßen steht für Wohlstand; der ursprüngliche Palmzweig ist heute verloren.",
+      "source": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-frieden.html",
+      "narration": "Frieden. Der Palmzweig ist das ursprüngliche Hauptattribut des Friedens, heute aber verloren. Die Korngarbe zu ihren Füßen erinnert daran, dass Wohlstand auf Frieden gründet.",
+      "referencePage": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-frieden.html"
     },
     {
       "id": "statue_neptun",
       "name": "Neptun",
       "type": "deity",
-      "description": "Der römische Meeresgott, in Lübecks offizieller Beschreibung als Flussgott Neptun bezeichnet.",
-      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+      "description": "Neptun, römischer Gott der Gewässer. Die heutige Figur ist eine freie Nachschöpfung von 1989, nachdem das ursprüngliche Werk 1936 zerstört worden war.",
+      "source": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/brueckenfigur-neptun.html",
+      "narration": "Neptun. Die heutige Neptunfigur ist keine erhaltene Originalskulptur von Boy. Das ursprüngliche Werk wurde 1936 zerstört; 1989 entstand eine freie Neuschöpfung nach historischem Vorbild.",
+      "referencePage": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/brueckenfigur-neptun.html"
     },
     {
       "id": "statue_eintracht",
       "name": "Eintracht",
       "type": "allegory",
-      "description": "Allegorie des Zusammenhalts. Das Rutenbündel (Fasces) steht sinnbildlich für Stärke durch Gemeinschaft.",
-      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-eintracht/"
+      "description": "Weibliche Allegorie mit Blumenkranz, Rutenbündel und zwei Delfinen. Das Rutenbündel steht für Stärke durch Zusammenhalt.",
+      "source": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-eintracht.html",
+      "narration": "Eintracht. Die Eintracht trägt ein Rutenbündel, die sogenannten Fasces. Einzelne Stäbe lassen sich leicht brechen, gebündelt sind sie stark. Zwei Delfine begleiten die Figur als Symbole von Liebe und Hilfsbereitschaft.",
+      "referencePage": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-eintracht.html"
     },
     {
       "id": "statue_buergertugend",
       "name": "Bürgertugend",
       "type": "allegory",
-      "description": "Eine wehrhafte, tapfere Bürgerfigur in Rüstung mit Schild, die an einen römischen Soldaten erinnert.",
-      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-buergertugend/"
+      "description": "Geharnischter Krieger, der sich auf seinen Schild stützt. Er steht für Tapferkeit und selbstlosen Einsatz für die eigene Stadt.",
+      "source": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-buergertum.html",
+      "narration": "Bürgertugend. Die Figur erinnert an den römischen Soldaten Marcus Curtius. Der Sage nach opferte er sein Leben für Rom. Damit verkörpert sie Bürgertugend, Tapferkeit und den Dienst an der Gemeinschaft.",
+      "referencePage": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-buergertum.html"
     },
     {
       "id": "statue_klugheit",
       "name": "Klugheit (Vorsicht)",
       "type": "allegory",
-      "description": "Allegorie der Klugheit bzw. Vorsicht. Spiegel und Schlange sind Symbole für Achtsamkeit und Wachsamkeit.",
-      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-klugheit/"
+      "description": "Allegorie der Klugheit oder Vorsicht. Spiegel und Schlange sind ihre wichtigsten Symbole.",
+      "source": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-klugheit.html",
+      "narration": "Klugheit (Vorsicht). Der Spiegel steht für Selbstprüfung und vorausschauendes Erkennen; die Schlange verweist auf Wachsamkeit. Zusammen machen sie die Figur zur Allegorie der Klugheit und Vorsicht.",
+      "referencePage": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-klugheit.html"
+    },
+    {
+      "id": "statue_trave",
+      "name": "Flussgott Trave",
+      "type": "deity",
+      "description": "Greiser Flussgott auf einer Quellurne, auf ein Ruder gestützt. Schilf, Fischernetz und Schildkrötenpanzer verweisen auf das Wasser.",
+      "narration": "Flussgott Trave. Die Figur personifiziert die Trave. Aus ihrer Urne entspringt symbolisch der Fluss, der Lübeck umschließt und die Stadt mit der Ostsee verbindet.",
+      "source": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-trave.html",
+      "referencePage": "https://www.kunst-im-oeffentlichen-raum-luebeck.de/kunstwerkedetails/standfigur-trave.html"
     }
   ],
   "vases": [
@@ -58,28 +81,32 @@
       "name": "Ackerbau und Viehzucht",
       "type": "relief_vase",
       "description": "Allegorische Darstellung von Landwirtschaft und Viehzucht.",
-      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke",
+      "narration": "Ackerbau und Viehzucht. Diese Schmuckvase zeigt eine Allegorie dieses Themas und ergänzt das Bildprogramm der Brücke."
     },
     {
       "id": "vase_fleiss_sparsamkeit",
       "name": "Fleiß und Sparsamkeit",
       "type": "relief_vase",
       "description": "Allegorische Darstellung von Fleiß und Sparsamkeit.",
-      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke",
+      "narration": "Fleiß und Sparsamkeit. Diese Schmuckvase zeigt eine Allegorie dieses Themas und ergänzt das Bildprogramm der Brücke."
     },
     {
       "id": "vase_wissenschaft_kuenste",
       "name": "Wissenschaft und Künste",
       "type": "relief_vase",
       "description": "Allegorische Darstellung von Wissenschaft und Künsten.",
-      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke",
+      "narration": "Wissenschaft und Künste. Diese Schmuckvase zeigt eine Allegorie dieses Themas und ergänzt das Bildprogramm der Brücke."
     },
     {
       "id": "vase_vaterlandsliebe",
       "name": "Vaterlandsliebe und Patriotismus",
       "type": "relief_vase",
       "description": "Allegorische Darstellung von Vaterlandsliebe und Patriotismus.",
-      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke",
+      "narration": "Vaterlandsliebe und Patriotismus. Diese Schmuckvase zeigt eine Allegorie dieses Themas und ergänzt das Bildprogramm der Brücke."
     }
   ]
 }
