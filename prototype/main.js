@@ -261,11 +261,11 @@ function addScaleChild(bridgeId) {
   part(new THREE.SphereGeometry(.012,8,8),dark,[0,.66,.164]);
   // Modellfahrbahn-Höhe je Brücke; die Figur ist ungefähr 1,20 m hoch.
   const deckTop={
-    puppenbruecke:2.60,'golden-gate':2.56,brooklyn:2.56,
-    'tower-bridge':2.48,sydney:2.56,
-    rialto:(.25+3.0*Math.sin(Math.PI*((-6.7+9)/18))+.42),
-    'ponte-vecchio':2.70,millau:3.61,akashi:2.56,
-    forth:2.61,charles:2.70,'stari-most':2.72
+    puppenbruecke:2.66,'golden-gate':2.49,brooklyn:2.49,
+    'tower-bridge':2.54,sydney:2.49,
+    rialto:(.25+3.0*Math.sin(Math.PI*((-6.7+9)/18))+.68),
+    'ponte-vecchio':2.69,millau:3.61,akashi:2.49,
+    forth:2.61,charles:2.69,'stari-most':2.69
   }[bridgeId] ?? 2.6;
   group.position.set(-6.7,deckTop,.12);
   activeBridgeGroup.add(group);
@@ -1184,7 +1184,7 @@ function playBridgeTour(item) {
       child.getWorldPosition(childWorld);
       const zoomTarget=childWorld.clone().add(new THREE.Vector3(0,.76,0));
       // Blick von vorne auf Gesicht und Maus-Aufdruck; sanftes Heranfahren nach dem Rundflug.
-      const zoomPosition=zoomTarget.clone().add(new THREE.Vector3(2.15,.72,3.55));
+      const zoomPosition=zoomTarget.clone().add(new THREE.Vector3(2.0,.8,3.2));
       const fromPosition=camera.position.clone();
       const fromTarget=controls.target.clone();
       const zoomStart=performance.now();
