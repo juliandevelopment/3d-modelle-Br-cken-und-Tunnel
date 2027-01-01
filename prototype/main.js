@@ -797,7 +797,10 @@ function buildBridgeModel(bridge) {
     }
   }
 
-  // Auf jeder Brücke dieselbe ca. 1,20 m große Kinderfigur als Maßstabsvergleich.\n  addScaleChild(id);\n\n  // Geometry is authored in a consistent viewing scale. Applying real-world
+  // Auf jeder Brücke dieselbe ca. 1,20 m große Kinderfigur als Maßstabsvergleich.
+  addScaleChild(id);
+
+  // Geometry is authored in a consistent viewing scale. Applying real-world
   // ratios to these schematic meshes flattened short bridges such as Puppenbrücke.
   activeBridgeGroup.scale.set(1,1,1);
 }
@@ -1157,51 +1160,80 @@ function playBridgeTour(item) {
   endBridgeTour();
   const token=++tourToken;
   return new Promise(resolve=>{
-  tourResolve=resolve;
-  const speech=speakItem(item); // Start speech synchronously inside the selection gesture (important on iOS).
-  document.body.classList.add('tour-active');
-  controls.enabled=false;
-  const target=new THREE.Vector3(0,2.65,0);
-  controls.target.copy(target);
-  const offset=camera.position.clone().sub(target);
-  const radius=Math.max(11,Math.sqrt(offset.x*offset.x+offset.z*offset.z));
-  const startAngle=Math.atan2(offset.z,offset.x);
-  const duration=Math.max(12000,Math.min(42000,(item.narration||'').length*92));
-  const start=performance.now();
-  let completed=false;
-  const finishSpeech=()=>{completed=true;};
-  speech.then(finishSpeech);
-  function orbit(now){
-    if(token!==tourToken) return;
-    const elapsed=now-start;
-    const progress=Math.min(1,elapsed/duration);
-    const angle=startAngle+progress*Math.PI*2;
-    const y=8.2+Math.sin(progress*Math.PI*2)*.65;
-    camera.position.set(target.x+Math.cos(angle)*radius,y,target.z+Math.sin(angle)*radius);
-    camera.lookAt(target);
-    renderer.render(scene,camera);
-    if(progress<1){
-      tourFrame=requestAnimationFrame(orbit);
-    }else if(!completed){
-      // Keep the clean cinematic view if narration runs longer than the orbit.
-      camera.position.set(target.x+Math.cos(startAngle)*radius,y,target.z+Math.sin(startAngle)*radius);
-      tourFrame=requestAnimationFrame(orbitHold);
-    }else{
-      endBridgeTour();
+    tourResolve=resolve;
+    const speech=speakItem(item); // Start speech synchronously inside the selection gesture (important on iOS).
+    document.body.classList.add('tour-active');
+    controls.enabled=false;
+    const target=new THREE.Vector3(0,2.65,0);
+    controls.target.copy(target);
+    const offset=camera.position.clone().sub(target);
+    const radius=Math.max(11,Math.sqrt(offset.x*offset.x+offset.z*offset.z));
+    const startAngle=Math.atan2(offset.z,offset.x);
+    const duration=Math.max(12000,Math.min(42000,(item.narration||'').length*92));
+    const start=performance.now();
+    let completed=false;
+    let orbitDone=false;
+    let zoomStarted=false;
+
+    function startChildZoom(){
+      if(zoomStarted||token!==tourToken) return;
+      zoomStarted=true;
+      const child=activeBridgeGroup.children.find(object=>object.userData.isScaleFigure);
+      if(!child){endBridgeTour();return;}
+      const childWorld=new THREE.Vector3();
+      child.getWorldPosition(childWorld);
+      const zoomTarget=childWorld.clone().add(new THREE.Vector3(0,.76,0));
+      // Blick von vorne auf Gesicht und Maus-Aufdruck; sanftes Heranfahren nach dem Rundflug.
+      const zoomPosition=zoomTarget.clone().add(new THREE.Vector3(2.15,.72,3.55));
+      const fromPosition=camera.position.clone();
+      const fromTarget=controls.target.clone();
+      const zoomStart=performance.now();
+      const zoomDuration=2400;
+      function zoom(now){
+        if(token!==tourToken) return;
+        const raw=Math.min(1,(now-zoomStart)/zoomDuration);
+        const t=raw*raw*(3-2*raw);
+        camera.position.lerpVectors(fromPosition,zoomPosition,t);
+        controls.target.lerpVectors(fromTarget,zoomTarget,t);
+        camera.lookAt(controls.target);
+        renderer.render(scene,camera);
+        if(raw<1) tourFrame=requestAnimationFrame(zoom);
+        else endBridgeTour();
+      }
+      tourFrame=requestAnimationFrame(zoom);
     }
-  }
-  function orbitHold(){
-    if(token!==tourToken) return;
-    if(completed){endBridgeTour();return;}
-    renderer.render(scene,camera);
-    tourFrame=requestAnimationFrame(orbitHold);
-  }
-  tourFrame=requestAnimationFrame(orbit);
-  speech.then(()=>{
-    if(token!==tourToken) return;
-    completed=true;
-    if(performance.now()-start>=duration) endBridgeTour();
-  });
+    function maybeZoom(){
+      if(orbitDone&&completed) startChildZoom();
+    }
+    function orbit(now){
+      if(token!==tourToken) return;
+      const elapsed=now-start;
+      const progress=Math.min(1,elapsed/duration);
+      const angle=startAngle+progress*Math.PI*2;
+      const y=8.2+Math.sin(progress*Math.PI*2)*.65;
+      camera.position.set(target.x+Math.cos(angle)*radius,y,target.z+Math.sin(angle)*radius);
+      camera.lookAt(target);
+      renderer.render(scene,camera);
+      if(progress<1){
+        tourFrame=requestAnimationFrame(orbit);
+      }else{
+        orbitDone=true;
+        if(completed) maybeZoom();
+        else tourFrame=requestAnimationFrame(orbitHold);
+      }
+    }
+    function orbitHold(){
+      if(token!==tourToken) return;
+      if(completed){maybeZoom();return;}
+      renderer.render(scene,camera);
+      tourFrame=requestAnimationFrame(orbitHold);
+    }
+    tourFrame=requestAnimationFrame(orbit);
+    speech.then(()=>{
+      if(token!==tourToken) return;
+      completed=true;
+      maybeZoom();
+    });
   });
 }
 
