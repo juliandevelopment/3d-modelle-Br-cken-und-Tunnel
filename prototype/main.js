@@ -4,8 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const viewport = document.querySelector('#viewport');
 const loading = document.querySelector('#loading');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#ffffff');
-scene.fog = new THREE.Fog('#ffffff', 48, 100);
+scene.background = new THREE.Color('#fbf6e9');
+scene.fog = new THREE.Fog('#fbf6e9', 48, 100);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 150);
 camera.position.set(13, 9, 15);
@@ -32,7 +32,7 @@ sun.position.set(-7, 14, 8);
 sun.castShadow = false;
 sun.shadow.mapSize.set(2048, 2048);
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xdce8f2, 1.35);
+const fill = new THREE.DirectionalLight(0xf1e5d0, 1.25);
 fill.position.set(8, 6, -9);
 scene.add(fill);
 
@@ -59,12 +59,12 @@ function cylinder(rt,rb,h,mat,pos,parent=activeBridgeGroup,segments=16){return a
 
 // White graph-paper studio floor: subtle 1-unit grid with stronger 5-unit lines.
 const floor = addMesh(new THREE.PlaneGeometry(200, 200),
-  new THREE.MeshStandardMaterial({color:'#ffffff', roughness:1}), [0,-0.68,0], scene);
+  new THREE.MeshStandardMaterial({color:'#fffaf0', roughness:1}), [0,-0.68,0], scene);
 floor.rotation.x = -Math.PI/2;
-const grid = new THREE.GridHelper(200, 200, 0xcbd6df, 0xe7edf2);
+const grid = new THREE.GridHelper(200, 200, 0xe0d5bf, 0xf0e8d8);
 grid.position.y = -0.665;
 scene.add(grid);
-const majorGrid = new THREE.GridHelper(200, 40, 0xb9c8d4, 0xb9c8d4);
+const majorGrid = new THREE.GridHelper(200, 40, 0xd1c1a3, 0xd1c1a3);
 majorGrid.position.y = -0.66;
 majorGrid.material.transparent = true;
 majorGrid.material.opacity = 0.45;
@@ -478,6 +478,22 @@ const allItems = [...data.figures,...data.vases];
 const bridgeSelect=document.querySelector('#bridge-select');
 const listSection=list.parentElement;
 const listDivider=listSection.previousElementSibling;
+
+const bridgeHighlights = {
+  'puppenbruecke':'Besonders sind die barocken Figuren und Schmuckvasen, die der Brücke ihren Namen geben.',
+  'golden-gate':'Besonders sind ihre weithin sichtbaren orange-roten Türme und die gewaltige Spannweite über dem Golden Gate.',
+  'tower-bridge':'Besonders ist die bewegliche Klappbrücke, deren zwei Fahrbahnteile für Schiffe geöffnet werden können.',
+  'brooklyn':'Besonders ist die neugotische Steinarchitektur mit den großen Spitzbogenöffnungen und der erhöhten Fußgängerpromenade.',
+  'sydney':'Besonders ist ihr gewaltiger Stahlbogen, der die Silhouette des Hafens prägt.',
+  'rialto':'Besonders ist der einzelne breite Steinbogen mit den Geschäften und überdachten Gassen auf der Brücke.',
+  'ponte-vecchio':'Besonders sind die dicht aneinandergereihten Geschäfte, die wie eine kleine Straße über den Arno führen.',
+  'millau':'Besonders sind die extrem hohen schlanken Pylone und die fächerförmigen Schrägseile über dem Tarn-Tal.',
+  'akashi':'Besonders ist ihre außergewöhnlich große Hauptspannweite zwischen den beiden hohen Türmen.',
+  'forth':'Besonders ist das gewaltige rote Stahl-Fachwerk mit seinen drei markanten Auslegern.',
+  'charles':'Besonders sind die barocken Heiligenfiguren, die die historische Steinbrücke über die Moldau säumen.',
+  'stari-most':'Besonders ist der elegante, hohe Steinbogen, der sich ohne Zwischenpfeiler über die Neretva spannt.'
+};
+
 function chooseBridge(id, shouldSpeak=false){
   const bridge=bridgeCatalog.find(b=>b.id===id)||bridgeCatalog[0];
   stopTour();
@@ -489,7 +505,7 @@ function chooseBridge(id, shouldSpeak=false){
   type.textContent=bridge.kind+' · '+bridge.year;
   const dimensions=bridgeDimensions[bridge.id];
   description.textContent=bridge.description+(dimensions?`\n\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
-  if(shouldSpeak) speakItem({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}.`});
+  if(shouldSpeak) speakItem({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. ${bridgeHighlights[bridge.id] || bridge.description}`});
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
   listSection.hidden=!isPuppen;listDivider.hidden=!isPuppen;
