@@ -4,8 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const viewport = document.querySelector('#viewport');
 const loading = document.querySelector('#loading');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#182631');
-scene.fog = new THREE.Fog('#182631', 24, 58);
+scene.background = new THREE.Color('#ffffff');
+scene.fog = new THREE.Fog('#ffffff', 48, 100);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 150);
 camera.position.set(13, 9, 15);
@@ -26,20 +26,20 @@ controls.minDistance = 5;
 controls.maxDistance = 32;
 controls.maxPolarAngle = Math.PI * 0.48;
 
-scene.add(new THREE.HemisphereLight(0xdce9f0, 0x53616a, 2.0));
-const sun = new THREE.DirectionalLight(0xffe6c1, 3.1);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb8bfc5, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.5);
 sun.position.set(-7, 14, 8);
 sun.castShadow = false;
 sun.shadow.mapSize.set(2048, 2048);
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0x9bbbd0, 1.1);
+const fill = new THREE.DirectionalLight(0xdce8f2, 1.35);
 fill.position.set(8, 6, -9);
 scene.add(fill);
 
-const stone = new THREE.MeshStandardMaterial({ color: '#b7aa91', roughness: 0.88 });
-const paleStone = new THREE.MeshStandardMaterial({ color: '#d1c4aa', roughness: 0.78 });
-const darkStone = new THREE.MeshStandardMaterial({ color: '#827a6c', roughness: 0.92 });
-const waterMat = new THREE.MeshStandardMaterial({ color: '#345765', roughness: 0.32, metalness: 0.08 });
+const stone = new THREE.MeshStandardMaterial({ color: '#b9b3a7', roughness: 0.94 });
+const paleStone = new THREE.MeshStandardMaterial({ color: '#ded8ca', roughness: 0.9 });
+const darkStone = new THREE.MeshStandardMaterial({ color: '#77766f', roughness: 0.96 });
+const waterMat = new THREE.MeshStandardMaterial({ color: '#dce8ee', roughness: 0.78, metalness: 0.0 });
 const metalMat = new THREE.MeshStandardMaterial({ color: '#454c4c', roughness: 0.65 });
 
 let activeBridgeGroup = new THREE.Group();
@@ -57,11 +57,18 @@ function addMesh(geometry, material, position, parent = activeBridgeGroup, name 
 function box(w,h,d,mat,pos,parent=activeBridgeGroup){return addMesh(new THREE.BoxGeometry(w,h,d),mat,pos,parent);}
 function cylinder(rt,rb,h,mat,pos,parent=activeBridgeGroup,segments=16){return addMesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat,pos,parent);}
 
-// Shared river environment. Individual bridges are rebuilt inside activeBridgeGroup.
-const water = addMesh(new THREE.PlaneGeometry(100, 100), waterMat, [0, -0.65, 0], scene);
-water.rotation.x = -Math.PI / 2;
-box(100, 1.2, 8, new THREE.MeshStandardMaterial({color:'#66736f'}), [0,-1.25,-9],scene);
-box(100, 1.2, 8, new THREE.MeshStandardMaterial({color:'#66736f'}), [0,-1.25,9],scene);
+// White graph-paper studio floor: subtle 1-unit grid with stronger 5-unit lines.
+const floor = addMesh(new THREE.PlaneGeometry(200, 200),
+  new THREE.MeshStandardMaterial({color:'#ffffff', roughness:1}), [0,-0.68,0], scene);
+floor.rotation.x = -Math.PI/2;
+const grid = new THREE.GridHelper(200, 200, 0xcbd6df, 0xe7edf2);
+grid.position.y = -0.665;
+scene.add(grid);
+const majorGrid = new THREE.GridHelper(200, 40, 0xb9c8d4, 0xb9c8d4);
+majorGrid.position.y = -0.66;
+majorGrid.material.transparent = true;
+majorGrid.material.opacity = 0.45;
+scene.add(majorGrid);
 
 function tube(points, radius, material, parent=activeBridgeGroup) {
   const curve = new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
@@ -123,15 +130,23 @@ function buildBridgeModel(bridge) {
   scene.remove(activeBridgeGroup);
   activeBridgeGroup=new THREE.Group();
   scene.add(activeBridgeGroup);
-  const gold=new THREE.MeshStandardMaterial({color:'#c6a36a',metalness:.5,roughness:.4});
-  const red=new THREE.MeshStandardMaterial({color:'#c64e35',roughness:.65});
-  const steel=new THREE.MeshStandardMaterial({color:'#59666d',metalness:.72,roughness:.42});
-  const white=new THREE.MeshStandardMaterial({color:'#d7d1c2',roughness:.72});
-  const green=new THREE.MeshStandardMaterial({color:'#557b6d',roughness:.8});
+  const gold=new THREE.MeshStandardMaterial({color:'#b58a4d',metalness:.32,roughness:.58});
+  const red=new THREE.MeshStandardMaterial({color:'#bd4a32',roughness:.78});
+  const steel=new THREE.MeshStandardMaterial({color:'#56636b',metalness:.38,roughness:.62});
+  const white=new THREE.MeshStandardMaterial({color:'#d9d4c8',roughness:.92});
+  const green=new THREE.MeshStandardMaterial({color:'#5d806c',roughness:.9});
   const id=bridge.id;
   if(id==='puppenbruecke'){
+    // Slightly crowned roadway and substantial masonry supports, avoiding a flat slab silhouette.
     deck(17,3.25,2.25,stone);
-    for(const x of [-5.4,0,5.4]){box(1,2.55,3,darkStone,[x,.8,0]);box(1.35,.22,3.25,paleStone,[x,2.15,0]);}
+    for(const x of [-5.4,0,5.4]){
+      box(1.15,2.45,3.35,darkStone,[x,.78,0]);
+      box(1.5,.28,3.55,paleStone,[x,2.02,0]);
+      box(1.28,.22,3.42,stone,[x,2.27,0]);
+    }
+    for(const x of [-6.4,-3.2,0,3.2,6.4]){
+      cylinder(.11,.11,.5,paleStone,[x,2.72,0],activeBridgeGroup,12);
+    }
     for(const z of [-1.47,1.47]){
       box(17,.22,.2,paleStone,[0,3.05,z]);
       for(let i=0;i<=24;i++)box(.13,.82,.18,stone,[-8.1+i*.675,3.55,z]);
@@ -203,7 +218,17 @@ function buildBridgeModel(bridge) {
     tube(archPts,.34,steel);
     for(let i=0;i<=30;i++){
       const x=-8.2+i*16.4/30,y=2.8+5.2*Math.sin(Math.PI*(i/30));
-      tube([[x,2.55,0],[x,y,0]],.045,steel);
+      tube([[x,2.55,0],[x,y,0]],.055,steel);
+    }
+    // Parallel arch ribs and transverse bracing make the steel arch read as a truss.
+    for(const z of [-.72,.72]){
+      const rib=[];
+      for(let i=0;i<=40;i++){const x=-8.5+i*17/40;rib.push([x,2.8+5.2*Math.sin(Math.PI*i/40),z]);}
+      tube(rib,.12,steel);
+      for(let i=2;i<39;i+=3){
+        const x=-8.5+i*17/40,y=2.8+5.2*Math.sin(Math.PI*i/40);
+        tube([[x,y,z],[x,2.65,z]],.035,steel);
+      }
     }
     for(const z of [-1.55,1.55])box(18,.22,.16,steel,[0,3.0,z]);
   } else if(id==='rialto'){
@@ -214,7 +239,7 @@ function buildBridgeModel(bridge) {
       const x=-9+i*18/48;
       archPts.push([x,.25+3.0*Math.sin(Math.PI*i/48),0]);
     }
-    tube(archPts,.48,darkStone);
+    tube(archPts,.52,new THREE.MeshStandardMaterial({color:'#8d8170',roughness:.98}));
     // Deck follows the rising and falling profile of the bridge.
     for(let i=0;i<24;i++){
       const x=-8.625+i*.75;
@@ -235,10 +260,12 @@ function buildBridgeModel(bridge) {
       const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
       for(const z of [-1.0,1.0]){
         box(1.65,1.35,.95,archMat,[x,y+1.42,z]);
+        box(1.72,.12,1.02,paleStone,[x,y+2.13,z]);
         box(1.78,.14,1.04,darkStone,[x,y+2.12,z]);
         const roof=new THREE.Mesh(new THREE.ConeGeometry(.72,.62,4),darkStone);
         roof.position.set(x,y+2.5,z); roof.rotation.y=Math.PI/4; activeBridgeGroup.add(roof);
         box(.48,.62,.045,steel,[x,y+1.38,z+(z<0?-.49:.49)]);
+        for(const wx of [-.48,.48]) box(.07,.55,.055,darkStone,[x+wx,y+1.42,z+(z<0?-.51:.51)]);
       }
     }
   } else if(id==='stari-most' || id==='ponte-vecchio' || id==='charles'){
