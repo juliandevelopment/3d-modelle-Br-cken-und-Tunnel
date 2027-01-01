@@ -93,7 +93,7 @@ function suspensionBridge(color='#b7aa91', towerColor=paleStone, span=18, towerH
     for(let i=0;i<=28;i++){
       const x=-span/2+i*span/28, ax=Math.abs(x);
       let topY;
-      if(ax<=towerX) topY=4.0+(towerTop-4.0)*(ax/towerX);
+      if(ax<=towerX) topY=4.0+(towerTop-4.0)*Math.pow(ax/towerX,2);
       else topY=towerTop+(3.1-towerTop)*((ax-towerX)/(span/2-towerX));
       tube([[x,2.55,z],[x,topY,z]],.018,cableMat);
     }
@@ -114,7 +114,7 @@ function archBridge(material=stone, archHeight=2.5, segments=32, span=18, width=
   for(let i=0;i<=segments;i+=2){
     const x=-span/2+i*span/segments;
     const y=.1+archHeight*Math.sin(Math.PI*i/segments);
-    for(let z of [-1.05,1.05]) cylinder(.045,.045,2.35-y,darkStone,[x,(2.35+y)/2,z],activeBridgeGroup,8);
+    for(let z of [-1.05,1.05]) cylinder(.045,.045,Math.max(.05,2.35-y),darkStone,[x,(2.35+Math.min(y,2.30))/2,z],activeBridgeGroup,8);
   }
   railings(span,1.4,3.05,darkStone);
 }
@@ -145,11 +145,12 @@ function buildBridgeModel(bridge) {
     suspensionBridge('#c64e35',red,19,6.6,5.8);
     // Art-Deco cross-bracing and iconic orange towers.
     for(const x of [-5.8,5.8]){
-      for(const z of [-.96,.96]){
-        box(.16,5.4,.16,red,[x,5.1,z]);
-        box(.18,.18,2.4,red,[x,7.15,0]);
-        tube([[x,2.6,-.9],[x,5.1,0],[x,7.5,.9]],.055,red);
-      }
+      for(const z of [-.96,.96]) box(.22,6.6,.22,red,[x,5.45,z]);
+      for(const y of [3.25,5.2,7.15,8.0]) box(.22,.2,2.2,red,[x,y,0]);
+      tube([[x,3.3,-.96],[x,5.2,.96]],.065,red);
+      tube([[x,5.2,-.96],[x,7.15,.96]],.065,red);
+      tube([[x,3.3,.96],[x,5.2,-.96]],.065,red);
+      tube([[x,5.2,.96],[x,7.15,-.96]],.065,red);
     }
   } else if(id==='brooklyn'){
     suspensionBridge('#827c70',stone,18,5.5,5.6,true);
@@ -162,7 +163,12 @@ function buildBridgeModel(bridge) {
       }
     }
   } else if(id==='tower-bridge'){
-    deck(18,3.2,2.2,steel);
+    // Four deck sections: fixed approaches and two central bascules.
+    for(const [x,len] of [[-5.55,6.9],[-1.05,2.1],[1.05,2.1],[5.55,6.9]]){
+      box(len,.55,3.2,steel,[x,2.2,0]);
+      box(len,.14,3.32,white,[x,2.54,0]);
+    }
+    for(const x of [-1.05,1.05]) cylinder(.16,.16,3.5,gold,[x,2.22,0],activeBridgeGroup,16);
     for(const x of [-4.7,4.7]){
       for(const z of [-.9,.9]){
         box(1.05,6.2,.85,white,[x,5.25,z]);
@@ -174,7 +180,7 @@ function buildBridgeModel(bridge) {
     }
     for(const z of [-1.5,1.5]){tube([[-9,3,z],[-4.7,4,z],[0,3.5,z],[4.7,4,z],[9,3,z]],.045,steel);}
     railings(18,1.55,2.95,steel);
-    box(4.2,.18,3.1,gold,[0,2.55,0]);
+    box(.25,.22,3.3,gold,[0,2.55,0]);
   } else if(id==='sydney'){
     deck(18,3.2,2.15,steel);
     const archPts=[];
@@ -234,6 +240,14 @@ function buildBridgeModel(bridge) {
       box(1.1,.35,2.7,red,[x,9.9,0]);
     }
     railings(20,1.5,2.95,red);
+  }
+  // Normalize each model for comfortable viewing while retaining the real-world
+  // width-to-length and height-to-length proportions (with a readability floor).
+  const dimensions=bridgeDimensions[id];
+  if(dimensions){
+    const rawWidth=(dimensions.width/dimensions.length)/(3/18)*2.5;
+    const rawHeight=(dimensions.height/dimensions.length)/(6.5/18);
+    activeBridgeGroup.scale.set(1,THREE.MathUtils.clamp(rawHeight,.55,1.45),THREE.MathUtils.clamp(rawWidth,.55,2.2));
   }
 }
 
@@ -368,7 +382,21 @@ const bridgeCatalog = [
   {id:'charles',name:'Karlsbrücke',place:'Prag, Tschechien',year:'1402 (Fertigstellung)',kind:'Historische Steinbogenbrücke',description:'Die Karlsbrücke führt über die Moldau und ist berühmt für ihre steinernen Bögen, Türme und die barocken Heiligenfiguren entlang der Brüstung.',source:'https://www.prague.eu/en/object/places/93/charles-bridge-karluv-most'},
   {id:'stari-most',name:'Stari Most',place:'Mostar, Bosnien und Herzegowina',year:'1566 / 2004 wiederaufgebaut',kind:'Steinerne Bogenbrücke',description:'Die berühmte einbogige Brücke über die Neretva wurde im 16. Jahrhundert errichtet, im Krieg zerstört und originalgetreu wiederaufgebaut.',source:'https://whc.unesco.org/en/list/946/'}
 ];
-const list = document.querySelector('#object-list');
+const bridgeDimensions = {
+  puppenbruecke:{length:28,width:12,height:4},
+  'golden-gate':{length:2737,width:27,height:227},
+  'tower-bridge':{length:244,width:22,height:65},
+  brooklyn:{length:1825,width:26,height:84},
+  sydney:{length:1149,width:49,height:134},
+  rialto:{length:48,width:22,height:7},
+  'ponte-vecchio':{length:84,width:32,height:15},
+  millau:{length:2460,width:32,height:343},
+  akashi:{length:3911,width:36,height:298},
+  forth:{length:2500,width:8,height:110},
+  charles:{length:516,width:9.5,height:20},
+  'stari-most':{length:30,width:4.5,height:20}
+};
+\nconst list = document.querySelector('#object-list');
 const title = document.querySelector('#detail-title');
 const type = document.querySelector('#detail-type');
 const description = document.querySelector('#detail-description');
@@ -387,7 +415,8 @@ function chooseBridge(id, shouldSpeak=false){
   document.querySelector('.subtitle').textContent=bridge.kind+' · Baujahr '+bridge.year;
   title.textContent=bridge.name;
   type.textContent=bridge.kind+' · '+bridge.year;
-  description.textContent=bridge.description;
+  const dimensions=bridgeDimensions[bridge.id];
+  description.textContent=bridge.description+(dimensions?`\\n\\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
   if(shouldSpeak) speakItem({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}.`});
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
