@@ -922,6 +922,45 @@ const bridgeHighlights = {
   'stari-most':'Besonders ist der elegante, hohe Steinbogen, der sich ohne Zwischenpfeiler über die Neretva spannt.'
 };
 
+
+const quizQuestions = [
+{q:'Welches Grundprinzip trägt die Puppenbrücke?',a:['Eine kurze Balken- beziehungsweise Plattenbrücke','Eine Hängebrücke mit Hauptkabeln','Eine Schrägseilbrücke mit hohen Pylonen','Eine Stahlbogenbrücke'],correct:0,why:bridgePrinciples['puppenbruecke']},
+{q:'Wie wird die Fahrbahn der Golden Gate Bridge getragen?',a:['Durch einen großen Stahlbogen','Durch senkrechte Hänger an gekrümmten Hauptkabeln','Durch dreieckige Fachwerkausleger','Durch massive Steinbögen'],correct:1,why:bridgePrinciples['golden-gate']},
+{q:'Was erleichtert das Anheben der beweglichen Fahrbahnhälften der Tower Bridge?',a:['Schrägseile','Steinerne Gewölbe','Gegengewichte','Ein durchgehender Stahlbogen'],correct:2,why:bridgePrinciples['tower-bridge']},
+{q:'Welche Konstruktion beschreibt die Brooklyn Bridge in der Tour?',a:['Eine reine Balkenbrücke','Eine Hängebrücke mit zusätzlichen Schrägseilen','Eine einbogige Steinbrücke','Eine Klappbrücke mit Gegengewichten'],correct:1,why:bridgePrinciples['brooklyn']},
+{q:'Welches Bauteil trägt bei der Sydney Harbour Bridge die Last hauptsächlich durch Druck?',a:['Der große Stahlbogen','Die senkrechten Hänger','Die Hauptkabel','Die beweglichen Klappteile'],correct:0,why:bridgePrinciples['sydney']},
+{q:'Wie leitet die Rialtobrücke die Last hauptsächlich weiter?',a:['Über Schrägseile zu Pylonen','Über ein Stahlfachwerk aus Dreiecken','Als Druck entlang eines massiven Steinbogens','Über Hänger zu zwei Hauptkabeln'],correct:2,why:bridgePrinciples['rialto']},
+{q:'Was trägt die Geschäfte auf dem Ponte Vecchio?',a:['Ein darüberliegender Brückenkörper auf gemauerten Bögen','Ein Netz aus Schrägseilen','Ein beweglicher Klappmechanismus','Ein Stahlbogen mit Hängern'],correct:0,why:bridgePrinciples['ponte-vecchio']},
+{q:'Wohin leiten die Schrägseile des Millau-Viadukts die Kräfte?',a:['Zu massiven Steinwiderlagern entlang eines Bogens','Direkt zu den hohen Pylonen','Zu Gegengewichten in den Türmen','Zu den Zwischenstützen einer Plattenbrücke'],correct:1,why:bridgePrinciples['millau']},
+{q:'Welche Bauteile hängen bei der Akashi-Kaikyō-Brücke die Fahrbahn unter den Hauptkabeln auf?',a:['Steinerne Pfeiler','Dreieckige Fachwerkstäbe','Senkrechte Hänger','Bewegliche Klappteile'],correct:2,why:bridgePrinciples['akashi']},
+{q:'Was ist das tragende Grundprinzip der Forth Bridge?',a:['Ein einzelner Steinbogen','Eine Kragträger- beziehungsweise Ausleger-Fachwerkbrücke','Eine Hängebrücke mit senkrechten Hängern','Eine Klappbrücke mit Gegengewichten'],correct:1,why:bridgePrinciples['forth']},
+{q:'Wie werden die Kräfte bei der Karlsbrücke hauptsächlich übertragen?',a:['Als Druck über keilförmig gefügte Steine der Bögen','Als Zug über Schrägseile zu Pylonen','Über bewegliche Fahrbahnhälften','Über Hauptkabel zu Uferverankerungen'],correct:0,why:bridgePrinciples['charles']},
+{q:'Was müssen die Uferwiderlager von Stari Most zusätzlich zum Gewicht aufnehmen?',a:['Die Zugkraft der Hänger','Die Drehkräfte der Klappteile','Den seitlichen Schub des Steinbogens','Die Zugkräfte der Schrägseile'],correct:2,why:bridgePrinciples['stari-most']}
+];
+const quizModal=document.querySelector('#quiz-modal'),quizOpenButton=document.querySelector('#quiz-open'),quizCloseButton=document.querySelector('#quiz-close');
+const quizQuestionNode=document.querySelector('#quiz-question'),quizProgressNode=document.querySelector('#quiz-progress'),quizAnswersNode=document.querySelector('#quiz-answers'),quizFeedbackNode=document.querySelector('#quiz-feedback'),quizNextButton=document.querySelector('#quiz-next');
+let quizIndex=0,quizScore=0,quizAnswered=false;
+function renderQuizQuestion(){
+ const item=quizQuestions[quizIndex];quizAnswered=false;
+ quizProgressNode.textContent='Frage '+(quizIndex+1)+' von '+quizQuestions.length+' · Punktzahl '+quizScore;
+ quizQuestionNode.textContent=item.q;quizAnswersNode.innerHTML='';quizFeedbackNode.textContent='';quizFeedbackNode.hidden=true;quizNextButton.hidden=true;
+ item.a.forEach((answer,index)=>{const button=document.createElement('button');button.type='button';button.className='quiz-answer';button.textContent=answer;
+ button.addEventListener('click',()=>{if(quizAnswered)return;quizAnswered=true;const correct=index===item.correct;if(correct)quizScore++;
+ [...quizAnswersNode.children].forEach((choice,i)=>{choice.disabled=true;if(i===item.correct)choice.classList.add('correct');else if(i===index)choice.classList.add('incorrect');});
+ quizFeedbackNode.textContent=(correct?'Richtig! ':'Nicht ganz. Richtig ist: '+item.a[item.correct]+'. ')+item.why;quizFeedbackNode.hidden=false;quizNextButton.hidden=false;quizNextButton.textContent=quizIndex===quizQuestions.length-1?'Ergebnis anzeigen':'Nächste Frage';});
+ quizAnswersNode.append(button);});
+}
+function finishQuiz(){
+ quizProgressNode.textContent='Quiz abgeschlossen';quizQuestionNode.textContent='Du hast '+quizScore+' von '+quizQuestions.length+' Fragen richtig beantwortet.';quizAnswersNode.innerHTML='';quizFeedbackNode.hidden=false;
+ quizFeedbackNode.textContent=quizScore===quizQuestions.length?'Perfekt – du kennst alle Tour-Inhalte!':quizScore>=8?'Sehr gut! Du hast dir viele Details aus der Tour gemerkt.':'Gute Übung! Starte das Quiz gern noch einmal und achte bei der Tour besonders auf die Konstruktionsprinzipien.';
+ quizNextButton.hidden=false;quizNextButton.textContent='Noch einmal spielen';quizNextButton.dataset.restart='true';
+}
+quizOpenButton.addEventListener('click',()=>{stopAutoplay();stopTour();quizIndex=0;quizScore=0;quizNextButton.dataset.restart='false';renderQuizQuestion();quizModal.hidden=false;});
+quizCloseButton.addEventListener('click',()=>{quizModal.hidden=true;});
+quizNextButton.addEventListener('click',()=>{if(quizNextButton.dataset.restart==='true'){quizIndex=0;quizScore=0;quizNextButton.dataset.restart='false';renderQuizQuestion();return;}if(!quizAnswered)return;if(quizIndex===quizQuestions.length-1){finishQuiz();return;}quizIndex++;renderQuizQuestion();});
+quizModal.addEventListener('click',event=>{if(event.target===quizModal)quizModal.hidden=true;});
+window.addEventListener('keydown',event=>{if(event.key==='Escape'&&!quizModal.hidden)quizModal.hidden=true;});
+
 function chooseBridge(id, shouldSpeak=false){
   const bridge=bridgeCatalog.find(b=>b.id===id)||bridgeCatalog[0];
   stopTour();
