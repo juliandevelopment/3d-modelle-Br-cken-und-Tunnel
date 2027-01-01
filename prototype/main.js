@@ -1391,7 +1391,9 @@ function speakQuiz(text){
  synth.cancel();synth.resume();
  const utterance=new SpeechSynthesisUtterance(text);
  utterance.lang='de-DE';utterance.rate=0.96;utterance.pitch=1;
- const voice=germanVoice();if(voice)utterance.voice=voice;
+ // Use iOS/Safari's default system voice, as explicit voice selection can
+ // produce "homograph start/end" artifacts on some iOS speech engines.
+ utterance.voice=null;
  synth.speak(utterance);
 }
 function renderQuizQuestion(){
@@ -1502,8 +1504,9 @@ function speakItem(item) {
   utterance.lang = 'de-DE';
   utterance.rate = 0.96;
   utterance.pitch = 1.0;
-  const voice = germanVoice();
-  if (voice) utterance.voice = voice;
+  // iOS/Safari selects its own German system voice. Explicit voice assignment
+  // can trigger spoken "homograph start/end" artifacts on some iOS voices.
+  utterance.voice = null;
   return new Promise(resolve => {
     let finished = false;
     let watchdog;
