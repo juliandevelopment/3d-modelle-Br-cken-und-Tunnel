@@ -1255,19 +1255,29 @@ async function loadBridgePhoto(bridge){
   bridgePhotoFigure.hidden=true;
   bridgePhoto.removeAttribute('src');
   bridgePhotoCaption.textContent='Originalfoto wird geladen …';
+  bridgePhoto.onload=null;
+  bridgePhoto.onerror=null;
   try{
-    const endpoint='https://'+(bridge.wikiLang||'en')+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(bridge.wiki);
-    const response=await fetch(endpoint,{headers:{Accept:'application/json'}});
-    if(!response.ok) throw new Error('Foto nicht verfügbar');
-    const info=await response.json();
+    // MediaWiki-API mit expliziter CORS-Freigabe; liefert das Artikelbild als Thumbnail.
+    const params=new URLSearchParams({
+      action:'query',format:'json',prop:'pageimages',
+      piprop:'thumbnail',pithumbsize:'1200',titles:bridge.wiki||bridge.name,
+      origin:'*'
+    });
+    const endpoint='https://'+(bridge.wikiLang||'en')+'.wikipedia.org/w/api.php?'+params.toString();
+    const response=await fetch(endpoint,{mode:'cors',credentials:'omit'});
+    if(!response.ok) throw new Error('Bildabfrage fehlgeschlagen: '+response.status);
+    const data=await response.json();
     if(token!==bridgePhotoToken) return;
-    const imageUrl=info.originalimage?.source||info.thumbnail?.source;
-    if(!imageUrl) throw new Error('Kein Bild im Artikel');
-    bridgePhoto.alt='Originalfoto: '+bridge.name;
+    const pages=Object.values(data.query?.pages||{});
+    const page=pages.find(item=>item.thumbnail?.source);
+    const imageUrl=page?.thumbnail?.source;
+    if(!imageUrl) throw new Error('Kein Artikelbild vorhanden');
+    bridgePhoto.alt='Originalfoto der '+bridge.name;
     bridgePhoto.onload=()=>{
       if(token!==bridgePhotoToken) return;
       bridgePhotoFigure.hidden=false;
-      bridgePhotoCaption.textContent='Originalaufnahme · '+(info.title||bridge.name)+' · Bildquelle: Wikipedia / Wikimedia Commons';
+      bridgePhotoCaption.textContent='Foto der echten Brücke · '+(page.title||bridge.name)+' · Quelle: Wikipedia / Wikimedia Commons';
     };
     bridgePhoto.onerror=()=>{
       if(token!==bridgePhotoToken) return;
@@ -1279,6 +1289,7 @@ async function loadBridgePhoto(bridge){
     if(token!==bridgePhotoToken) return;
     bridgePhotoFigure.hidden=true;
     bridgePhotoCaption.textContent='Für diese Brücke konnte gerade kein Originalfoto geladen werden.';
+    console.warn('Brückenfoto konnte nicht geladen werden:',bridge.name,error);
   }
 }
 let selectedId = null;
