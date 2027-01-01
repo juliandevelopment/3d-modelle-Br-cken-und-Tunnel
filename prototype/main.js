@@ -91,8 +91,21 @@ function createFigure(item, x, z, index) {
   cylinder(0.23,0.29,0.52,paleStone,[0,3.68,0],group);
   const torso = addMesh(new THREE.SphereGeometry(0.31,18,14),paleStone,[0,4.2,0],group);
   torso.scale.set(0.9,1.3,0.65);
-  const head = addMesh(new THREE.SphereGeometry(0.19,16,12),paleStone,[0,4.72,0],group);
-  // Individual silhouettes and attributes distinguish the seven allegories.
+  const head = addMesh(new THREE.SphereGeometry(0.19,20,16),paleStone,[0,4.72,0],group);
+  // More sculptural anatomy: neck, nose, hair mass and flowing robe folds.
+  cylinder(0.105,0.12,0.18,paleStone,[0,4.55,0],group,12);
+  const nose=addMesh(new THREE.ConeGeometry(0.055,0.16,8),paleStone,[0,4.71,0.18],group);nose.rotation.x=Math.PI/2;
+  const hair=addMesh(new THREE.SphereGeometry(0.205,16,12),darkStone,[0,4.82,-0.045],group);hair.scale.set(1.05,.72,.72);
+  for(let f=0;f<5;f++){
+    const fold= new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-.2+f*.1,4.48,.13),
+      new THREE.Vector3(-.15+f*.08,4.12,.19),
+      new THREE.Vector3(-.23+f*.12,3.72,.17),
+      new THREE.Vector3(-.28+f*.14,3.48,.12)
+    ]),18,.018,6,false),darkStone);
+    fold.castShadow=true;group.add(fold);
+  }
+  // Individual silhouettes and attributes distinguish the eight allegories.
   const gold = new THREE.MeshStandardMaterial({color:'#b99a5c',metalness:.48,roughness:.48});
   if(index===0){ // Freiheit: crown and cat
     cylinder(.22,.2,.12,gold,[0,4.98,0],group,8);
@@ -102,21 +115,34 @@ function createFigure(item, x, z, index) {
     const w1=addMesh(new THREE.ConeGeometry(.11,.42,8),paleStone,[-.22,5.02,0],group);w1.rotation.z=Math.PI/2;
     const w2=addMesh(new THREE.ConeGeometry(.11,.42,8),paleStone,[.22,5.02,0],group);w2.rotation.z=-Math.PI/2;
     cylinder(.035,.035,1.05,gold,[.48,4.25,0],group,8);addMesh(new THREE.TorusGeometry(.13,.025,6,12),gold,[.48,4.67,0],group);
+    const purse=addMesh(new THREE.SphereGeometry(.12,12,10),gold,[-.42,4.0,.16],group);purse.scale.set(.8,1.2,.7);
+    const parcel=box(.34,.32,.28,darkStone,[.42,3.72,-.12],group);
   } else if(index===2){ // Frieden: olive branch
     const branch=cylinder(.025,.035,.9,paleStone,[-.48,4.42,0],group,8);branch.rotation.z=-.65;
+    const sheaf=cylinder(.11,.18,.52,darkStone,[.38,3.62,.08],group,10);sheaf.rotation.z=-.2;
+    for(let n=0;n<5;n++){const grain=cylinder(.018,.018,.5,paleStone,[.28+n*.05,3.95,.08],group,6);grain.rotation.z=-.12+n*.06;}
     for(let k=0;k<4;k++){const leaf=addMesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshStandardMaterial({color:'#788b69'}),[-.48+(k%2)*.13,4.2+k*.14,.04],group);leaf.scale.set(1.7,.55,.5);}
   } else if(index===3){ // Neptun: trident
     cylinder(.035,.035,1.25,metalMat,[.48,4.55,0],group,8);
     for(const dx of [-.16,0,.16]){const tine=cylinder(.025,.025,.38,metalMat,[.48+dx,5.28,0],group,8);tine.rotation.z=dx===0?0:dx<0?-.3:.3;}
   } else if(index===4){ // Eintracht: paired figures
-    const companion=addMesh(new THREE.SphereGeometry(.16,14,10),paleStone,[-.42,4.25,.04],group);companion.scale.set(.8,1.4,.7);
-    addMesh(new THREE.SphereGeometry(.12,12,10),paleStone,[-.42,4.58,.04],group);
+    // Fasces (bundle of rods) and two small dolphin-like companions.
+    for(let n=0;n<5;n++){const rod=cylinder(.018,.018,.72,gold,[.42+(n-2)*.045,4.02,.1],group,6);rod.rotation.z=-.16;}
+    for(const dx of [-.42,.42]){
+      const dolphin=addMesh(new THREE.SphereGeometry(.12,12,8),paleStone,[dx,3.72,.12],group);
+      dolphin.scale.set(1.7,.55,.65);
+      const tail=addMesh(new THREE.ConeGeometry(.07,.2,8),paleStone,[dx+(dx<0?-.18:.18),3.78,.12],group);
+      tail.rotation.z=dx<0?-.7:.7;
+    }
   } else if(index===5){ // Bürgertugend: helmet and shield
-    cylinder(.2,.22,.18,darkStone,[0,4.95,0],group,8);
-    const shield=addMesh(new THREE.SphereGeometry(.28,12,10),gold,[.43,4.05,.1],group);shield.scale.set(.72,1.15,.28);
+    const helmet=cylinder(.2,.22,.18,darkStone,[0,4.95,0],group,8);
+    const crest=addMesh(new THREE.ConeGeometry(.08,.38,gold),gold,[0,5.19,0],group);crest.rotation.z=Math.PI;
+    const cuirass=addMesh(new THREE.SphereGeometry(.32,16,12),gold,[0,4.25,.16],group);cuirass.scale.set(1,.82,.48);
+    const shield=addMesh(new THREE.SphereGeometry(.28,16,12),gold,[.43,4.05,.1],group);shield.scale.set(.72,1.15,.28);
   } else if(index===6){ // Klugheit: mirror and serpent
     cylinder(.19,.19,.055,gold,[-.45,4.55,0],group,24);cylinder(.035,.035,.5,darkStone,[-.45,4.25,0],group,8);
     const snake=addMesh(new THREE.TorusGeometry(.13,.035,8,18),gold,[.35,3.92,.12],group);snake.rotation.x=Math.PI/2;
+    const snakeHead=addMesh(new THREE.SphereGeometry(.055,8,8),gold,[.35,4.08,.12],group);
   }
   if(index===7){ // Trave: river god with spring urn, paddle and reeds
     const urn=addMesh(new THREE.SphereGeometry(.28,14,10),darkStone,[.42,3.68,0],group);urn.scale.set(1,.8,.85);
@@ -125,7 +151,11 @@ function createFigure(item, x, z, index) {
     const shell=addMesh(new THREE.SphereGeometry(.18,12,8),darkStone,[0,4.98,0],group);shell.scale.set(1,.55,.8);
     const reed=cylinder(.018,.018,.8,new THREE.MeshStandardMaterial({color:'#788b69'}),[.48,4.15,.12],group,6);reed.rotation.z=-.22;
   }
-  const crown = cylinder(0.18,0.2,0.14, index===0 ? new THREE.MeshStandardMaterial({color:'#b99a5c',metalness:.55,roughness:.4}) : paleStone,[0,4.92,0],group);
+  if(index===0){const crown = cylinder(0.18,0.2,0.14,gold,[0,4.92,0],group,10);for(let c=0;c<5;c++){const point=addMesh(new THREE.ConeGeometry(.035,.16,6),gold,[-.14+c*.07,5.06,0],group);}}
+  if(index===7){ // Trave: beard and flowing water from the urn
+    const beard=addMesh(new THREE.ConeGeometry(.13,.38,10),paleStone,[0,4.42,.12],group);beard.rotation.x=-.12;
+    const waterFlow=cylinder(.035,.075,.34,waterMat,[.42,3.38,.22],group,10);
+  }
   const armL = addMesh(new THREE.CapsuleGeometry(0.075,0.48,4,8),paleStone,[-0.34,4.22,0],group); armL.rotation.z=-0.42;
   const armR = addMesh(new THREE.CapsuleGeometry(0.075,0.48,4,8),paleStone,[0.34,4.22,0],group); armR.rotation.z=0.42;
   group.traverse(o => { if(o.isMesh){o.userData.item=item;hitTargets.push(o);} });
@@ -178,13 +208,33 @@ const description = document.querySelector('#detail-description');
 const source = document.querySelector('#detail-source');
 let selectedId = null;
 const allItems = [...data.figures,...data.vases];
+function germanVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  const german = voices.filter(v => /^de(-|_)/i.test(v.lang));
+  return german.find(v => /natural|premium|enhanced|neural|anna|google|siri/i.test(v.name))
+    || german.find(v => /de-DE/i.test(v.lang))
+    || german[0]
+    || null;
+}
 function speakItem(item) {
-  if (!('speechSynthesis' in window)) return;
+  if (!('speechSynthesis' in window)) return Promise.resolve();
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(item.narration || `${item.name}. ${item.description}`);
-  utterance.lang = 'de-DE'; utterance.rate = 0.92; utterance.pitch = 1;
-  window.speechSynthesis.speak(utterance);
+  utterance.lang = 'de-DE';
+  utterance.rate = 0.88;
+  utterance.pitch = 1.02;
+  const voice = germanVoice();
+  if (voice) utterance.voice = voice;
+  return new Promise(resolve => {
+    utterance.onend = resolve;
+    utterance.onerror = resolve;
+    window.speechSynthesis.speak(utterance);
+    // Some mobile browsers do not reliably fire onend when backgrounded.
+    setTimeout(resolve, Math.max(9000, (utterance.text.length / 11) * 1000));
+  });
 }
+if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => germanVoice();
 function selectItem(item) {
   selectedId = item.id;
   title.textContent = item.name;
@@ -217,8 +267,61 @@ renderer.domElement.addEventListener('pointerdown', event => {
 });
 
 document.querySelector('#reset').addEventListener('click',()=>{
+  stopTour();
   camera.position.set(13,9,15);controls.target.set(0,1.8,0);controls.update();
 });
+
+const tourButton = document.querySelector('#tour');
+let tourRunning = false;
+let tourToken = 0;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+function stopTour(){
+  tourRunning=false;tourToken++;
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if(tourButton){tourButton.textContent='▶ Tour starten';tourButton.classList.remove('tour-active');}
+}
+async function moveCameraTo(item, token){
+  const figureIndex=data.figures.indexOf(item);
+  let x,z;
+  if(figureIndex>=0){x=figureXs[figureIndex];z=figureIndex%2===0?-1.02:1.02;}
+  else {const p=vasePositions[data.vases.indexOf(item)];[x,z]=p;}
+  const target=new THREE.Vector3(x,4.05,z);
+  const destination=new THREE.Vector3(x-2.6,6.1,z+6.6);
+  const fromPos=camera.position.clone(),fromTarget=controls.target.clone();
+  const start=performance.now(),duration=1450;
+  await new Promise(resolve=>{
+    function frame(now){
+      if(token!==tourToken){resolve();return;}
+      const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
+      camera.position.lerpVectors(fromPos,destination,ease);
+      controls.target.lerpVectors(fromTarget,target,ease);
+      controls.update();
+      if(t<1)requestAnimationFrame(frame);else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+async function runTour(){
+  if(tourRunning){stopTour();return;}
+  tourRunning=true;const token=++tourToken;
+  tourButton.textContent='■ Tour beenden';tourButton.classList.add('tour-active');
+  for(const item of allItems){
+    if(token!==tourToken)break;
+    await moveCameraTo(item,token);
+    if(token!==tourToken)break;
+    selectItem(item);
+    // Allow the narration to finish before advancing.
+    await Promise.race([speakItem(item),sleep(10500)]);
+    if(token!==tourToken)break;
+    await sleep(650);
+  }
+  if(token===tourToken){
+    camera.position.set(13,9,15);controls.target.set(0,1.8,0);controls.update();
+    stopTour();
+  }
+}
+tourButton.addEventListener('click',runTour);
+
 function resize(){
   const w=viewport.clientWidth,h=viewport.clientHeight;
   camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
