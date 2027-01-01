@@ -363,16 +363,17 @@ function addScaleChild(bridgeId) {
     parent.add(mesh);
   }
   for(const side of [-1,1]){
-    limbBetween(woman,[side*.24,1.18,.02],[side*.31,.91,.70],.075,fur);
-    limbBetween(woman,[side*.31,.91,.70],[side*.22,.83,1.38],.052,paleSkin);
-    womanPart(woman,new THREE.SphereGeometry(.075,10,8),paleSkin,[side*.22,.83,1.39]);
+    limbBetween(woman,[side*.24,1.18,.02],[side*.31,.91,.48],.075,fur);
+    limbBetween(woman,[side*.31,.91,.48],[side*.22,.83,1.12],.052,paleSkin);
+    womanPart(woman,new THREE.SphereGeometry(.075,10,8),paleSkin,[side*.22,.83,1.13]);
   }
-  woman.position.set(0,deckTop,-.94);
+  // Näher ans Kind heranrücken; die Hände enden dadurch genau auf Schulterhöhe.
+  woman.position.set(0,deckTop,-.65);
   activeBridgeGroup.add(woman);
 
   // Zweite Frau: ca. 1,75 m, rechts daneben, mit schulterlangem grauem Haar und langem hellblauem Regenmantel.
   const greyWoman=new THREE.Group();
-  const greyHair=new THREE.MeshStandardMaterial({color:'#a9a9a5',roughness:.94});
+  const greyHair=new THREE.MeshStandardMaterial({color:'#493126',roughness:.94});
   const raincoat=new THREE.MeshStandardMaterial({color:'#9fd5e8',roughness:.82});
   const raincoatDark=new THREE.MeshStandardMaterial({color:'#6baec8',roughness:.86});
   const raincoatTrim=new THREE.MeshStandardMaterial({color:'#d9f1f7',roughness:.78});
@@ -392,9 +393,12 @@ function addScaleChild(bridgeId) {
   }
   womanPart(greyWoman,new THREE.CylinderGeometry(.065,.065,.12,10),paleSkin,[0,1.38,0]);
   womanPart(greyWoman,new THREE.SphereGeometry(.148,16,12),paleSkin,[0,1.57,0]);
-  womanPart(greyWoman,new THREE.SphereGeometry(.16,14,12),greyHair,[0,1.66,-.025],[1.02,.72,1]);
-  womanPart(greyWoman,new THREE.CapsuleGeometry(.072,.40,5,8),greyHair,[-.15,1.42,-.025],null,[0,0,-.05]);
-  womanPart(greyWoman,new THREE.CapsuleGeometry(.072,.40,5,8),greyHair,[.15,1.42,-.025],null,[0,0,.05]);
+  womanPart(greyWoman,new THREE.SphereGeometry(.17,16,12),greyHair,[0,1.66,-.025],[1.08,.72,1]);
+  // Schulterlanger, offen fallender Bob statt Zöpfen oder gebundenen Strähnen.
+  womanPart(greyWoman,new THREE.SphereGeometry(.115,14,12),greyHair,[0,1.43,-.105],[1.35,1.35,.72]);
+  womanPart(greyWoman,new THREE.SphereGeometry(.105,14,12),greyHair,[-.145,1.43,-.015],[.88,1.45,.82]);
+  womanPart(greyWoman,new THREE.SphereGeometry(.105,14,12),greyHair,[.145,1.43,-.015],[.88,1.45,.82]);
+  womanPart(greyWoman,new THREE.SphereGeometry(.10,12,10),greyHair,[0,1.54,.105],[1.35,.55,.42]);
   for(const x of [-.052,.052]) womanPart(greyWoman,new THREE.SphereGeometry(.014,8,7),coatDark,[x,1.58,.14]);
   womanPart(greyWoman,new THREE.SphereGeometry(.018,8,7),paleSkin,[0,1.535,.145],[1,.7,.7]);
   addGlasses(greyWoman,1.585,.155);
