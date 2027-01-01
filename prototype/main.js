@@ -92,6 +92,32 @@ function createFigure(item, x, z, index) {
   const torso = addMesh(new THREE.SphereGeometry(0.31,18,14),paleStone,[0,4.2,0],group);
   torso.scale.set(0.9,1.3,0.65);
   const head = addMesh(new THREE.SphereGeometry(0.19,16,12),paleStone,[0,4.72,0],group);
+  // Individual silhouettes and attributes distinguish the seven allegories.
+  const gold = new THREE.MeshStandardMaterial({color:'#b99a5c',metalness:.48,roughness:.48});
+  if(index===0){ // Freiheit: crown and cat
+    cylinder(.22,.2,.12,gold,[0,4.98,0],group,8);
+    const cat=addMesh(new THREE.SphereGeometry(.15,12,10),darkStone,[.34,3.62,.12],group);cat.scale.set(1,.8,.75);
+    addMesh(new THREE.SphereGeometry(.07,10,8),darkStone,[.34,3.78,.12],group);
+  } else if(index===1){ // Merkur: winged helmet and staff
+    const w1=addMesh(new THREE.ConeGeometry(.11,.42,8),paleStone,[-.22,5.02,0],group);w1.rotation.z=Math.PI/2;
+    const w2=addMesh(new THREE.ConeGeometry(.11,.42,8),paleStone,[.22,5.02,0],group);w2.rotation.z=-Math.PI/2;
+    cylinder(.035,.035,1.05,gold,[.48,4.25,0],group,8);addMesh(new THREE.TorusGeometry(.13,.025,6,12),gold,[.48,4.67,0],group);
+  } else if(index===2){ // Frieden: olive branch
+    const branch=cylinder(.025,.035,.9,paleStone,[-.48,4.42,0],group,8);branch.rotation.z=-.65;
+    for(let k=0;k<4;k++){const leaf=addMesh(new THREE.SphereGeometry(.075,8,6),new THREE.MeshStandardMaterial({color:'#788b69'}),[-.48+(k%2)*.13,4.2+k*.14,.04],group);leaf.scale.set(1.7,.55,.5);}
+  } else if(index===3){ // Neptun: trident
+    cylinder(.035,.035,1.25,metalMat,[.48,4.55,0],group,8);
+    for(const dx of [-.16,0,.16]){const tine=cylinder(.025,.025,.38,metalMat,[.48+dx,5.28,0],group,8);tine.rotation.z=dx===0?0:dx<0?-.3:.3;}
+  } else if(index===4){ // Eintracht: paired figures
+    const companion=addMesh(new THREE.SphereGeometry(.16,14,10),paleStone,[-.42,4.25,.04],group);companion.scale.set(.8,1.4,.7);
+    addMesh(new THREE.SphereGeometry(.12,12,10),paleStone,[-.42,4.58,.04],group);
+  } else if(index===5){ // Bürgertugend: helmet and shield
+    cylinder(.2,.22,.18,darkStone,[0,4.95,0],group,8);
+    const shield=addMesh(new THREE.SphereGeometry(.28,12,10),gold,[.43,4.05,.1],group);shield.scale.set(.72,1.15,.28);
+  } else if(index===6){ // Klugheit: mirror and serpent
+    cylinder(.19,.19,.055,gold,[-.45,4.55,0],group,24);cylinder(.035,.035,.5,darkStone,[-.45,4.25,0],group,8);
+    const snake=addMesh(new THREE.TorusGeometry(.13,.035,8,18),gold,[.35,3.92,.12],group);snake.rotation.x=Math.PI/2;
+  }
   const crown = cylinder(0.18,0.2,0.14, index===0 ? new THREE.MeshStandardMaterial({color:'#b99a5c',metalness:.55,roughness:.4}) : paleStone,[0,4.92,0],group);
   const armL = addMesh(new THREE.CapsuleGeometry(0.075,0.48,4,8),paleStone,[-0.34,4.22,0],group); armL.rotation.z=-0.42;
   const armR = addMesh(new THREE.CapsuleGeometry(0.075,0.48,4,8),paleStone,[0.34,4.22,0],group); armR.rotation.z=0.42;
