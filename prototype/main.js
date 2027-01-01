@@ -117,6 +117,7 @@ function archBridge(material=stone, archHeight=2.5, segments=32, span=18, width=
   railings(span,1.4,3.05,darkStone);
 }
 function buildBridgeModel(bridge) {
+  hitTargets.length=0;
   scene.remove(activeBridgeGroup);
   activeBridgeGroup=new THREE.Group();
   scene.add(activeBridgeGroup);
