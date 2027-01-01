@@ -136,7 +136,7 @@ function createFigure(item, x, z, index) {
     }
   } else if(index===5){ // Bürgertugend: helmet and shield
     const helmet=cylinder(.2,.22,.18,darkStone,[0,4.95,0],group,8);
-    const crest=addMesh(new THREE.ConeGeometry(.08,.38,gold),gold,[0,5.19,0],group);crest.rotation.z=Math.PI;
+    const crest=addMesh(new THREE.ConeGeometry(.08,.38,10),gold,[0,5.19,0],group);crest.rotation.z=Math.PI;
     const cuirass=addMesh(new THREE.SphereGeometry(.32,16,12),gold,[0,4.25,.16],group);cuirass.scale.set(1,.82,.48);
     const shield=addMesh(new THREE.SphereGeometry(.28,16,12),gold,[.43,4.05,.1],group);shield.scale.set(.72,1.15,.28);
   } else if(index===6){ // Klugheit: mirror and serpent
@@ -235,12 +235,12 @@ function speakItem(item) {
   });
 }
 if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => germanVoice();
-function selectItem(item) {
+function selectItem(item, shouldSpeak = true) {
   selectedId = item.id;
   title.textContent = item.name;
   type.textContent = item.type === 'deity' ? 'Götterfigur' : item.type === 'relief_vase' ? 'Schmuckvase' : 'Allegorische Figur';
   description.textContent = item.description;
-  speakItem(item);
+  if (shouldSpeak) speakItem(item);
   source.href = item.source || 'https://www.luebeck.de/';
   source.textContent = 'Quelle und Hintergrund ↗';
   document.querySelectorAll('.object-button').forEach(button=>button.classList.toggle('active',button.dataset.id===item.id));
@@ -309,7 +309,7 @@ async function runTour(){
     if(token!==tourToken)break;
     await moveCameraTo(item,token);
     if(token!==tourToken)break;
-    selectItem(item);
+    selectItem(item, false);
     // Allow the narration to finish before advancing.
     await Promise.race([speakItem(item),sleep(10500)]);
     if(token!==tourToken)break;
