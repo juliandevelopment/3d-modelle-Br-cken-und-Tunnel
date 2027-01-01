@@ -189,7 +189,8 @@ function selectItem(item) {
   selectedId = item.id;
   title.textContent = item.name;
   type.textContent = item.type === 'deity' ? 'Götterfigur' : item.type === 'relief_vase' ? 'Schmuckvase' : 'Allegorische Figur';
-  description.textContent = item.description;\n  speakItem(item);
+  description.textContent = item.description;
+  speakItem(item);
   source.href = item.source || 'https://www.luebeck.de/';
   source.textContent = 'Quelle und Hintergrund ↗';
   document.querySelectorAll('.object-button').forEach(button=>button.classList.toggle('active',button.dataset.id===item.id));
