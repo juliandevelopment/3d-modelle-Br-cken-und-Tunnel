@@ -399,6 +399,127 @@ function buildBridgeModel(bridge) {
     }
     railings(20,1.5,2.95,red);
   }
+
+  // Additional silhouette and structural details for the bridges that still
+  // needed a stronger visual identity (Tower Bridge, Golden Gate and Rialto
+  // already have their own more developed geometry above).
+  if(id==='brooklyn'){
+    for(const x of [-5.6,5.6]){
+      for(const z of [-1.05,1.05]){
+        box(1.05,.28,1.0,darkStone,[x,2.55,z]);
+        for(let y=3.0;y<7.2;y+=.85) tube([[x-.42,y,z],[x+.42,y+.62,z]],.055,stone);
+      }
+    }
+    for(const x of [-9.2,9.2]){
+      box(1.8,1.4,3.8,darkStone,[x,1.55,0]);
+      box(2.0,.22,4.0,paleStone,[x,2.35,0]);
+    }
+    box(18,.16,.18,paleStone,[0,3.28,-1.62]);
+    box(18,.16,.18,paleStone,[0,3.28,1.62]);
+  }
+  if(id==='sydney'){
+    for(const z of [-.72,.72]){
+      for(let i=3;i<38;i+=3){
+        const x=-8.5+i*17/40, y=2.8+5.2*Math.sin(Math.PI*i/40);
+        const nextX=x+.42, nextY=2.8+5.2*Math.sin(Math.PI*((i+2)/40));
+        tube([[x,y,z],[nextX, nextY,z]],.045,steel);
+        tube([[x,2.7,z],[nextX,nextY,z]],.035,steel);
+      }
+    }
+    for(const x of [-8.4,8.4]) for(const z of [-1.25,1.25]){
+      box(.65,1.8, .65,darkStone,[x,1.15,z]);
+    }
+  }
+  if(id==='ponte-vecchio'){
+    // More continuous shop frontage, windows and the characteristic central tower.
+    for(const x of [-7.2,-5.0,-2.8,2.8,5.0,7.2]){
+      for(const z of [-1.0,1.0]){
+        box(.62,.68,.055,darkStone,[x,4.0,z<0?-.51:.51]);
+        box(.08,.72,.07,paleStone,[x-.37,4.0,z<0?-.54:.54]);
+        box(.08,.72,.07,paleStone,[x+.37,4.0,z<0?-.54:.54]);
+        box(.88,.12,.08,gold,[x,4.48,z<0?-.53:.53]);
+      }
+    }
+    box(1.15,3.0,1.25,stone,[0,4.0,0]);
+    box(1.3,.25,1.4,darkStone,[0,5.55,0]);
+    const towerRoof=new THREE.Mesh(new THREE.ConeGeometry(.9,1.25,4),darkStone);
+    towerRoof.position.set(0,6.25,0);towerRoof.rotation.y=Math.PI/4;activeBridgeGroup.add(towerRoof);
+  }
+  if(id==='millau'){
+    for(const x of [-8,-4,0,4,8]){
+      const h=x===0?8.5:x===-4||x===4?7.2:5.8;
+      for(const side of [-1,1]) for(let k=0;k<5;k++){
+        const endX=x+side*(1.0+k*.45);
+        tube([[x,3.5+h,side*.18],[endX,3.5,side*1.35]],.035,white);
+      }
+      box(.9,.18,.65,white,[x,3.45+h,0]);
+    }
+  }
+  if(id==='akashi'){
+    // Deep stiffening truss below the roadway and cross-bracing in the towers.
+    for(const z of [-1.25,1.25]){
+      box(20,.22,.18,steel,[0,1.65,z]);
+      for(let i=0;i<20;i++){
+        const x=-9.5+i;
+        tube([[x,1.72,z],[x+.5,2.1,z]],.045,steel);
+        tube([[x,2.1,z],[x+.5,1.72,z]],.045,steel);
+      }
+    }
+    for(const x of [-6.2,6.2]){
+      for(const y of [4.1,6.0,7.9,9.8]){
+        box(.5,.14,2.15,steel,[x,y,0]);
+      }
+      for(const z of [-.9,.9]){
+        tube([[x,3.0,z],[x,9.5,-z]],.045,white);
+        tube([[x,9.5,z],[x,3.0,-z]],.045,white);
+      }
+      box(1.4,1.1,2.6,darkStone,[x*1.55,.55,0]);
+    }
+  }
+  if(id==='forth'){
+    // Repeated diagonal web members and transverse cross-girders make the
+    // three cantilever units read as a continuous riveted truss.
+    for(const x of [-6.2,0,6.2]){
+      for(const z of [-1.0,1.0]){
+        for(let k=0;k<8;k++){
+          const xx=x-2.55+k*.72;
+          const yy=2.65+Math.max(0,1.1-Math.abs(xx-x)*.35);
+          tube([[xx,yy,z],[xx+.7,9.55-Math.abs(xx-x)*1.25,z]],.075,red);
+          box(.11,.11,.11,darkStone,[xx,yy,z]);
+        }
+      }
+      for(const y of [3.2,5.3,7.4,9.6]) box(.18,.18,2.6,red,[x,y,0]);
+    }
+    for(const x of [-6.2,0,6.2]) for(const z of [-1,1]) box(.18,7.7,.18,darkStone,[x,6.0,z]);
+  }
+  if(id==='charles'){
+    for(const x of [-7,-4,-1,2,5,8]){
+      box(.72,1.05,.72,stone,[x,3.55,0]);
+      box(.82,.14,.82,paleStone,[x,4.12,0]);
+      cylinder(.08,.08,.72,gold,[x+.55,4.0,0],activeBridgeGroup,8);
+      const lamp=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),gold);
+      lamp.position.set(x+.55,4.42,0);activeBridgeGroup.add(lamp);
+    }
+    for(const z of [-1.48,1.48]){
+      box(18,.28,.18,paleStone,[0,3.25,z]);
+      for(let i=0;i<18;i++) box(.12,.22,.2,darkStone,[-8.5+i,3.48,z]);
+    }
+  }
+  if(id==='stari-most'){
+    for(const z of [-1.55,1.55]){
+      box(18,.55,.24,white,[0,2.95,z]);
+      for(let i=0;i<=24;i++){
+        const x=-8.8+i*17.6/24;
+        box(.55,.18,.28,paleStone,[x,3.3,z]);
+      }
+    }
+    for(let i=0;i<18;i++){
+      const x=-8.5+i;
+      const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
+      box(.78,.28,3.25,paleStone,[x,y+.12,0]);
+    }
+  }
+
   // Geometry is authored in a consistent viewing scale. Applying real-world
   // ratios to these schematic meshes flattened short bridges such as Puppenbrücke.
   activeBridgeGroup.scale.set(1,1,1);
