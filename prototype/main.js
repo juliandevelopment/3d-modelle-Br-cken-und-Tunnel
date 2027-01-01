@@ -416,7 +416,7 @@ function chooseBridge(id, shouldSpeak=false){
   title.textContent=bridge.name;
   type.textContent=bridge.kind+' · '+bridge.year;
   const dimensions=bridgeDimensions[bridge.id];
-  description.textContent=bridge.description+(dimensions?`\\n\\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
+  description.textContent=bridge.description+(dimensions?`\n\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
   if(shouldSpeak) speakItem({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}.`});
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
