@@ -230,6 +230,15 @@ function buildScenery(id) {
     sceneryHill(-15,.8,-12,8,3,-1+5, id==='forth'?'#9cae91':'#8fae9d');
     sceneryHill(15,.8,-12,8,3,5,id==='forth'?'#9cae91':'#8fae9d');
     if(id==='forth'){sceneryHill(-18,1.6,-16,5,3.5,4,green2);sceneryHill(18,1.6,-16,5,3.5,4,green2);}
+  } else if(id==='wallbruecke'){
+    sceneryMesh(new THREE.PlaneGeometry(30,18),water,[0,-.55,-8],[-Math.PI/2,0,0]);
+    sceneryHill(-13,1.3,-9,7,3.8,5,'#8e9c79');
+    sceneryHill(13,1.3,-9,7,3.8,5,'#9aa783');
+    for(let i=0;i<6;i++){
+      const x=-12+i*4.8;
+      sceneryBox(2.4,2.4+(i%2)*.6,1.8,'#c7c0b2',[x,1,-14]);
+      sceneryBox(2.5,.18,1.9,'#817a70',[x,2.25+(i%2)*.6,-14]);
+    }
   } else if(id==='marienbruecke'){
     sceneryMesh(new THREE.PlaneGeometry(24,12),water,[7,-.54,-5],[-Math.PI/2,0,0]);
     for(const x of [-7,-4,-1,2,5,8]){
@@ -333,13 +342,13 @@ function addScaleChild(bridgeId) {
   // Figurenmaßstab aus der tatsächlichen Brückenbreite und der Modell-Fahrbahnbreite:
   // So ist eine 1,20-m-Figur auf breiten Großbrücken deutlich kleiner als auf schmalen Steinbrücken.
   const modelDeckWidth={
-    puppenbruecke:3.25,marienbruecke:3.2,'golden-gate':2.7,brooklyn:2.7,'tower-bridge':3.34,
+    puppenbruecke:3.25,wallbruecke:3.15,marienbruecke:3.2,'golden-gate':2.7,brooklyn:2.7,'tower-bridge':3.34,
     sydney:3.2,rialto:3.65,'ponte-vecchio':3.2,millau:3.2,akashi:2.7,
     forth:3.2,charles:3.2,'stari-most':3.2
   }[bridgeId] ?? 3.2;
-  const scale=bridgeId==='marienbruecke' ? 0.19 : modelDeckWidth/(bridgeDimensions[bridgeId]?.width || 20);
+  const scale=bridgeId==='marienbruecke' ? 0.19 : bridgeId==='wallbruecke' ? 0.22 : modelDeckWidth/(bridgeDimensions[bridgeId]?.width || 20);
   const deckTop={
-    puppenbruecke:2.66,marienbruecke:3.34,'golden-gate':2.56,brooklyn:2.56,
+    puppenbruecke:2.66,wallbruecke:2.75,marienbruecke:3.34,'golden-gate':2.56,brooklyn:2.56,
     'tower-bridge':2.54,sydney:2.56,rialto:3.93,
     'ponte-vecchio':2.76,millau:3.61,akashi:2.56,
     forth:2.61,charles:2.76,'stari-most':3.16
@@ -503,6 +512,42 @@ function buildBridgeModel(bridge) {
     data.figures.forEach((item,i)=>createFigure(item,figureXs[i],i%2===0?-1.02:1.02,i));
     const vasePositions=[[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
     data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
+  } else if(id==='wallbruecke'){
+    // Historische Einfeld-Gewölbebrücke von 1850; seitliche Verbreiterung mit Balkenträgern.
+    const wallStone=new THREE.MeshStandardMaterial({color:'#827d70',roughness:.98});
+    const wallStoneLight=new THREE.MeshStandardMaterial({color:'#aaa394',roughness:.97});
+    const wallConcrete=new THREE.MeshStandardMaterial({color:'#b8b8b0',roughness:.96});
+    const wallRoad=new THREE.MeshStandardMaterial({color:'#555958',roughness:.98});
+    const L=16.5, archRise=1.42, springY=.25, deckY=2.35;
+    box(L,.30,4.0,wallRoad,[0,deckY,0]);
+    box(L,.24,4.25,wallConcrete,[0,deckY+.25,0]);
+    // Ein durchgehendes, flaches Gewölbe über die gesamte Öffnung.
+    for(const z of [-1.52,1.52]){
+      const arch=[];
+      for(let i=0;i<=64;i++){
+        const t=i/64, x=-L/2+t*L;
+        arch.push([x,springY+archRise*Math.sin(Math.PI*t),z]);
+      }
+      tube(arch,.34,wallStone);
+      // Steinernes Zwickelmauerwerk füllt den Bereich zwischen Bogenrücken und Fahrbahn.
+      for(let i=0;i<32;i++){
+        const x=-L/2+.28+i*(L-.56)/31;
+        const t=(x+L/2)/L;
+        const y=springY+archRise*Math.sin(Math.PI*t);
+        const height=Math.max(.08,deckY-.18-y);
+        box(.48,height,.28,wallStoneLight,[x,y+height/2,z]);
+      }
+    }
+    // Widerlager an beiden Enden und die späteren seitlichen Balken-Verbreiterungen.
+    for(const x of [-L/2+.12,L/2-.12]) box(.55,2.1,4.0,wallStone,[x,1.12,0]);
+    for(const z of [-2.02,2.02]){
+      box(L,.26,.34,wallConcrete,[0,deckY+.52,z]);
+      box(L,.14,.18,wallStoneLight,[0,deckY+.72,z]);
+      for(let i=0;i<=24;i++) box(.10,.52,.12,wallStoneLight,[-L/2+i*L/24,deckY+.40,z]);
+    }
+    for(const z of [-1.82,1.82]) box(L,.46,.24,wallConcrete,[0,deckY-.22,z]);
+    // Dezente Fugen markieren die aufbetonierte Fahrbahnplatte.
+    for(let i=1;i<12;i++) box(.035,.015,3.8,wallStone,[ -L/2+i*L/12,deckY+.38,0]);
   } else if(id==='marienbruecke'){
     // Neunfeldrige Stahlbeton-Plattenbalkenbrücke mit mehreren Gerbergelenken.
     const concrete=new THREE.MeshStandardMaterial({color:'#a9aaa4',roughness:.96});
@@ -1301,6 +1346,7 @@ try {
 }
 const bridgeCatalog = [
   {id:'puppenbruecke',name:'Puppenbrücke',place:'Lübeck, Deutschland',year:'1774–1776',kind:'Historische Steinbrücke',description:'Die Lübecker Puppenbrücke ist für ihre barocken Figuren und Schmuckvasen bekannt. Die Originalskulpturen befinden sich heute im St.-Annen-Museum; auf der Brücke stehen Nachbildungen.',wiki:'Puppenbrücke',wikiLang:'de',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke'},
+  {id:'wallbruecke',name:'Wallbrücke',place:'Lübeck, Deutschland',year:'1850',kind:'Einfeld-Gewölbebrücke mit seitlicher Balkenverbreiterung',description:'Die Lübecker Wallbrücke wurde 1850 errichtet. Der städtische Brückenbericht beschreibt sie als einfeldrige Gewölbebrücke mit einer Aufbetonschicht im Verbund. Seitlich wurde das historische Bauwerk mit Balkenträgern verbreitert. Der Brückenbericht dokumentiert Schäden am Mauerwerk und an der Gründung sowie die vorgesehene Grundinstandsetzung beziehungsweise einen Ersatzneubau.',wiki:'Wallbrücke (Lübeck)',wikiLang:'de',source:'https://www.luebeck.de/de/rathaus/politik/pil/bi/wicket/resource/org.apache.wicket.Application/doc1517499.pdf'},
   {id:'marienbruecke',name:'Marienbrücke',place:'Lübeck, Deutschland',year:'1919 (heutige Konstruktion 1933)',kind:'Neunfeldrige Stahlbeton-Plattenbalkenbrücke',description:'Die Marienbrücke verbindet St. Lorenz mit der Lübecker Altstadt. Sie überquert die Gleise der nördlichen Bahnhofszufahrt und den Stadtgraben. Die heutige Konstruktion stammt aus dem Jahr 1933; die Brücke wurde 1919 erstmals als Verbindung gebaut. Unter dem Bauwerk sind bei niedrigem Wasserstand kunstvoll gehauene steinerne Köpfe zu sehen.',wiki:'Marienbrücke (Lübeck)',wikiLang:'de',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/marienbruecke'},
   {id:'golden-gate',name:'Golden Gate Bridge',place:'San Francisco, USA',year:'1937',kind:'Hängebrücke',description:'Die orange-rote Hängebrücke überspannt die Golden-Gate-Straße und verbindet San Francisco mit Marin County. Ihre Art-déco-Türme und die markante Farbe machen sie zu einem der bekanntesten Brückenbauwerke der Welt.',wiki:'Golden Gate Bridge',wikiLang:'en',source:'https://www.goldengate.org/bridge/history-research/bridge-construction/'},
   {id:'tower-bridge',name:'Tower Bridge',place:'London, Vereinigtes Königreich',year:'1894',kind:'Klapp- und Hängebrücke',description:'Die Tower Bridge kombiniert zwei markante neugotische Türme mit beweglichen Klappteilen, die für den Schiffsverkehr geöffnet werden können.',wiki:'Tower Bridge',wikiLang:'en',source:'https://www.towerbridge.org.uk/discover'},
@@ -1316,6 +1362,7 @@ const bridgeCatalog = [
 ];
 const bridgeDimensions = {
   puppenbruecke:{length:28,width:12,height:4},
+  wallbruecke:{length:28,width:14,height:3.7},
   marienbruecke:{length:175,width:17.5,height:9.7},
   'golden-gate':{length:2737,width:27,height:227},
   'tower-bridge':{length:244,width:22,height:65},
@@ -1388,6 +1435,7 @@ const listDivider=listSection.previousElementSibling;
 
 const bridgePrinciples = {
   'puppenbruecke':'Die Puppenbrücke ist eine gemauerte Steinbogenbrücke mit einem flachen Hauptbogen. Das Mauerwerk leitet die Last überwiegend als Druck entlang des Bogens zu den massiven Widerlagern an den Ufern.',
+  'wallbruecke':'Die Wallbrücke ist eine einfeldrige Gewölbebrücke. Das Mauerwerksgewölbe trägt die Fahrbahn überwiegend durch Druckkräfte und leitet sie zu den Widerlagern an den Ufern. Die Aufbetonschicht liegt im Verbund auf dem historischen Gewölbe; seitliche Balkenträger verbreitern das Bauwerk.',
   'marienbruecke':'Die Marienbrücke ist eine mehrfeldrige Stahlbeton-Plattenbalkenbrücke. Die Fahrbahnplatte und ihre Längsstege leiten die Verkehrslasten auf mehrere Pfeiler und Widerlager; Gerbergelenke ermöglichen die gelenkige Verbindung einzelner Trägerabschnitte.',
   'golden-gate':'Das ist eine Hängebrücke: Das Gewicht der Fahrbahn wird über senkrechte Hänger in die großen, gekrümmten Hauptkabel geleitet. Diese ziehen an den Türmen und werden an den Ufern verankert; die Türme leiten ihre Druckkräfte in die Fundamente.',
   'tower-bridge':'Die Tower Bridge kombiniert eine bewegliche Klappbrücke mit einer festen Hängebrückenkonstruktion: Beim Öffnen drehen sich die beiden Fahrbahnhälften um ihre Lager, während Gegengewichte das Anheben erleichtern.',
@@ -1404,6 +1452,7 @@ const bridgePrinciples = {
 
 const bridgeHighlights = {
   'puppenbruecke':'Besonders sind die barocken Figuren und Schmuckvasen, die der Brücke ihren Namen geben.',
+  'wallbruecke':'Besonders ist der einzelne historische Gewölbebogen von 1850, der später seitlich durch Balkenträger verbreitert wurde.',
   'marienbruecke':'Besonders sind die lange, flache Betonbrücke über Bahngleise und Stadtgraben sowie die steinernen Köpfe unter dem Bauwerk.',
   'golden-gate':'Besonders sind ihre weithin sichtbaren orange-roten Türme und die gewaltige Spannweite über dem Golden Gate.',
   'tower-bridge':'Besonders ist die bewegliche Klappbrücke, deren zwei Fahrbahnteile für Schiffe geöffnet werden können.',
@@ -1422,6 +1471,7 @@ const bridgeHighlights = {
 const quizQuestions = [
 {q:'Welches Grundprinzip trägt die Puppenbrücke?',a:['Ein gemauerter Steinbogen','Eine Hängebrücke mit Hauptkabeln','Eine Schrägseilbrücke mit hohen Pylonen','Eine Stahlbogenbrücke'],correct:0,why:bridgePrinciples['puppenbruecke']},
 {q:'Wie werden die Lasten der Marienbrücke weitergeleitet?',a:['Über Hauptkabel zu hohen Türmen','Über eine Reihe von Betonstützen und Längsstege','Über einen einzigen Steinbogen','Über bewegliche Klappteile'],correct:1,why:bridgePrinciples['marienbruecke']},
+{q:'Was ist das tragende Grundprinzip der Lübecker Wallbrücke?',a:['Ein einzelnes Gewölbe','Zwei Hängekabel','Ein Stahlbogen mit Hängern','Mehrere Klappfelder'],correct:0,why:bridgePrinciples['wallbruecke']},
 {q:'Wie wird die Fahrbahn der Golden Gate Bridge getragen?',a:['Durch einen großen Stahlbogen','Durch senkrechte Hänger an gekrümmten Hauptkabeln','Durch dreieckige Fachwerkausleger','Durch massive Steinbögen'],correct:1,why:bridgePrinciples['golden-gate']},
 {q:'Was erleichtert das Anheben der beweglichen Fahrbahnhälften der Tower Bridge?',a:['Schrägseile','Steinerne Gewölbe','Gegengewichte','Ein durchgehender Stahlbogen'],correct:2,why:bridgePrinciples['tower-bridge']},
 {q:'Welche Konstruktion beschreibt die Brooklyn Bridge in der Tour?',a:['Eine reine Balkenbrücke','Eine Hängebrücke mit zusätzlichen Schrägseilen','Eine einbogige Steinbrücke','Eine Klappbrücke mit Gegengewichten'],correct:1,why:bridgePrinciples['brooklyn']},
