@@ -308,7 +308,7 @@ function addScaleChild(bridgeId) {
     'tower-bridge':2.54,sydney:2.49,
     rialto:(.25+3.0*Math.sin(Math.PI*((-6.7+9)/18))+.68),
     'ponte-vecchio':2.69,millau:3.61,akashi:2.49,
-    forth:2.61,charles:2.69,'stari-most':2.69
+    forth:2.61,charles:2.69,'stari-most':3.16
   }[bridgeId] ?? 2.6;
   // Die Maßstabsfiguren stehen nebeneinander mittig auf der Fahrbahn.
   group.position.set(0,deckTop,.48);
