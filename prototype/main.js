@@ -378,7 +378,7 @@ const allItems = [...data.figures,...data.vases];
 const bridgeSelect=document.querySelector('#bridge-select');
 const listSection=list.parentElement;
 const listDivider=listSection.previousElementSibling;
-function chooseBridge(id){
+function chooseBridge(id, shouldSpeak=false){
   const bridge=bridgeCatalog.find(b=>b.id===id)||bridgeCatalog[0];
   stopTour();
   buildBridgeModel(bridge);
@@ -388,6 +388,7 @@ function chooseBridge(id){
   title.textContent=bridge.name;
   type.textContent=bridge.kind+' · '+bridge.year;
   description.textContent=bridge.description;
+  if(shouldSpeak) speakItem({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}.`});
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
   listSection.hidden=!isPuppen;listDivider.hidden=!isPuppen;
@@ -405,7 +406,7 @@ function chooseBridge(id){
   camera.position.set(13,9,15);controls.target.set(0,2.5,0);controls.update();
 }
 bridgeCatalog.forEach(b=>{const option=document.createElement('option');option.value=b.id;option.textContent=b.name;bridgeSelect.append(option);});
-bridgeSelect.addEventListener('change',()=>chooseBridge(bridgeSelect.value));
+bridgeSelect.addEventListener('change',()=>chooseBridge(bridgeSelect.value,true));
 function germanVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
@@ -487,7 +488,7 @@ function resize(){
   camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
 }
 new ResizeObserver(resize).observe(viewport);resize();
-chooseBridge('puppenbruecke');
+chooseBridge('puppenbruecke',false);
 loading.remove();
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
 animate();
