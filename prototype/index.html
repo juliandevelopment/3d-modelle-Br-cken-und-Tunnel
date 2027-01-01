@@ -34,6 +34,27 @@
     .footer{margin-top:auto;padding-top:24px;color:#81919a;font-size:11px;line-height:1.5}
      #reset{position:absolute;z-index:2;top:20px;right:20px;border:1px solid #d3dce4;background:#fbf6e9df;color:#33424e;border-radius:999px;padding:9px 13px;font:500 12px 'DM Sans';cursor:pointer;backdrop-filter:blur(8px)}
     #bridge-select{position:absolute;z-index:2;top:126px;left:28px;max-width:min(330px,calc(100% - 56px));padding:10px 38px 10px 13px;border:1px solid #c9a56d;border-radius:9px;background:#fbf6e9ed;color:#263540;font:500 13px 'DM Sans';box-shadow:0 6px 24px #0005}
+
+    #autoplay,#quiz-open{position:absolute;z-index:2;right:20px;border:1px solid #c9a56d;background:#fbf6e9ed;color:#33424e;border-radius:999px;padding:9px 13px;font:500 12px 'DM Sans';cursor:pointer;box-shadow:0 3px 14px #0001}
+    #autoplay{top:64px}#quiz-open{top:108px}
+    body.tour-active #autoplay,body.tour-active #quiz-open{display:none!important}
+    #quiz-modal{position:fixed;inset:0;z-index:20;background:#18232dcc;display:grid;place-items:center;padding:18px}
+    #quiz-modal[hidden]{display:none!important}
+    .quiz-card{width:min(560px,100%);max-height:min(88dvh,760px);overflow:auto;background:#fffaf0;border:1px solid #d9c9ad;border-radius:18px;padding:24px;box-shadow:0 18px 70px #0005}
+    .quiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .quiz-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a642d;font-weight:700}
+    #quiz-close{border:0;background:transparent;color:#53616b;font-size:25px;cursor:pointer;padding:3px 8px}
+    #quiz-progress{font-size:12px;color:#7a817f;margin:10px 0 16px}
+    #quiz-question{font:600 23px 'Playfair Display',serif;line-height:1.3;margin:0 0 18px}
+    #quiz-answers{display:grid;gap:9px}
+    .quiz-answer{width:100%;text-align:left;border:1px solid #ddd1bc;border-radius:10px;background:#fffdf8;padding:12px 14px;color:#293640;font:500 14px 'DM Sans';cursor:pointer}
+    .quiz-answer:disabled{cursor:default;opacity:1}
+    .quiz-answer.correct{border-color:#5d8a69;background:#eaf3e9}
+    .quiz-answer.incorrect{border-color:#b56b5c;background:#f8eae5}
+    #quiz-feedback{font-size:13px;line-height:1.55;color:#40505c;background:#f1ecdf;border-radius:10px;padding:13px;margin-top:14px;white-space:normal}
+    #quiz-next{margin-top:15px;border:0;border-radius:999px;background:#8a642d;color:white;padding:11px 18px;font:600 13px 'DM Sans';cursor:pointer}
+    @media(max-width:760px){#autoplay,#quiz-open{right:10px;padding:8px 10px;font-size:10px}#autoplay{top:53px}#quiz-open{top:91px}.quiz-card{padding:18px}#quiz-question{font-size:20px}}
+
     body.tour-active #app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
     body.tour-active header,body.tour-active #bridge-select,body.tour-active #reset,body.tour-active .hint,body.tour-active aside{display:none!important}
     body.tour-active #viewport{grid-column:1/-1;grid-row:1/-1;width:100%;height:100%;min-height:0}
@@ -64,6 +85,8 @@ header{top:max(10px,env(safe-area-inset-top));left:13px}.eyebrow{font-size:9px}h
     <header><div class="eyebrow">Lübeck · Denkmal digital</div><h1>Die Puppenbrücke</h1><div class="subtitle">Interaktiver 3D-Prototyp · Modellierungsphase 01</div></header>
     <select id="bridge-select" aria-label="Brücke auswählen"></select>
     <button id="reset" type="button">Ansicht zurücksetzen ↺</button>
+    <button id="autoplay" type="button">Alle Brücken ansehen ▶</button>
+    <button id="quiz-open" type="button">Quiz starten ?</button>
     <div class="hint">Ziehen: drehen · Mausrad: zoomen · Rechts ziehen: verschieben · Objekt anklicken</div>
   </main>
   <aside>
@@ -82,6 +105,13 @@ header{top:max(10px,env(safe-area-inset-top));left:13px}.eyebrow{font-size:9px}h
     <div class="footer">Hinweis: Die Positionen im Prototyp sind schematisch und noch nicht maßstabsgetreu. Grundlage für die nächste Modellstufe sind verifizierte Referenzfotos und Maße.</div>
   </aside>
 </div>
-<script type="module" src="./main.js?v=20270101-8"></script>
+<div id="quiz-modal" hidden>
+  <section class="quiz-card" role="dialog" aria-modal="true" aria-labelledby="quiz-question">
+    <div class="quiz-top"><div class="quiz-kicker">Brückenwissen · Tour-Quiz</div><button id="quiz-close" type="button" aria-label="Quiz schließen">×</button></div>
+    <div id="quiz-progress"></div><h2 id="quiz-question"></h2><div id="quiz-answers"></div>
+    <div id="quiz-feedback" hidden></div><button id="quiz-next" type="button" hidden>Nächste Frage</button>
+  </section>
+</div>
+<script type="module" src="./main.js?v=20270101-11"></script>
 </body>
 </html>
