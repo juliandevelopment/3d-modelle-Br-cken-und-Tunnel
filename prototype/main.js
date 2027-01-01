@@ -940,26 +940,39 @@ const quizQuestions = [
 const quizModal=document.querySelector('#quiz-modal'),quizOpenButton=document.querySelector('#quiz-open'),quizCloseButton=document.querySelector('#quiz-close');
 const quizQuestionNode=document.querySelector('#quiz-question'),quizProgressNode=document.querySelector('#quiz-progress'),quizAnswersNode=document.querySelector('#quiz-answers'),quizFeedbackNode=document.querySelector('#quiz-feedback'),quizNextButton=document.querySelector('#quiz-next');
 let quizIndex=0,quizScore=0,quizAnswered=false;
+function speakQuiz(text){
+ if(!('speechSynthesis' in window))return;
+ const synth=window.speechSynthesis;
+ synth.cancel();synth.resume();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang='de-DE';utterance.rate=0.96;utterance.pitch=1;
+ const voice=germanVoice();if(voice)utterance.voice=voice;
+ synth.speak(utterance);synth.resume();
+}
 function renderQuizQuestion(){
  const item=quizQuestions[quizIndex];quizAnswered=false;
  quizProgressNode.textContent='Frage '+(quizIndex+1)+' von '+quizQuestions.length+' · Punktzahl '+quizScore;
  quizQuestionNode.textContent=item.q;quizAnswersNode.innerHTML='';quizFeedbackNode.textContent='';quizFeedbackNode.hidden=true;quizNextButton.hidden=true;
+ speakQuiz(item.q+'. Die Antwortmöglichkeiten sind: '+item.a.map((answer,index)=>'Antwort '+(index+1)+': '+answer).join('. ')+'.');
  item.a.forEach((answer,index)=>{const button=document.createElement('button');button.type='button';button.className='quiz-answer';button.textContent=answer;
  button.addEventListener('click',()=>{if(quizAnswered)return;quizAnswered=true;const correct=index===item.correct;if(correct)quizScore++;
  [...quizAnswersNode.children].forEach((choice,i)=>{choice.disabled=true;if(i===item.correct)choice.classList.add('correct');else if(i===index)choice.classList.add('incorrect');});
- quizFeedbackNode.textContent=(correct?'Richtig! ':'Nicht ganz. Richtig ist: '+item.a[item.correct]+'. ')+item.why;quizFeedbackNode.hidden=false;quizNextButton.hidden=false;quizNextButton.textContent=quizIndex===quizQuestions.length-1?'Ergebnis anzeigen':'Nächste Frage';});
+ const explanation=(correct?'Richtig! ':'Nicht ganz. Die richtige Antwort ist: '+item.a[item.correct]+'. ')+item.why;
+ quizFeedbackNode.textContent=explanation;quizFeedbackNode.hidden=false;
+ speakQuiz(explanation);quizNextButton.hidden=false;quizNextButton.textContent=quizIndex===quizQuestions.length-1?'Ergebnis anzeigen':'Nächste Frage';});
  quizAnswersNode.append(button);});
 }
 function finishQuiz(){
  quizProgressNode.textContent='Quiz abgeschlossen';quizQuestionNode.textContent='Du hast '+quizScore+' von '+quizQuestions.length+' Fragen richtig beantwortet.';quizAnswersNode.innerHTML='';quizFeedbackNode.hidden=false;
  quizFeedbackNode.textContent=quizScore===quizQuestions.length?'Perfekt – du kennst alle Tour-Inhalte!':quizScore>=8?'Sehr gut! Du hast dir viele Details aus der Tour gemerkt.':'Gute Übung! Starte das Quiz gern noch einmal und achte bei der Tour besonders auf die Konstruktionsprinzipien.';
+ speakQuiz('Das Quiz ist beendet. Du hast '+quizScore+' von '+quizQuestions.length+' Fragen richtig beantwortet. '+quizFeedbackNode.textContent);
  quizNextButton.hidden=false;quizNextButton.textContent='Noch einmal spielen';quizNextButton.dataset.restart='true';
 }
 quizOpenButton.addEventListener('click',()=>{stopAutoplay();stopTour();quizIndex=0;quizScore=0;quizNextButton.dataset.restart='false';renderQuizQuestion();quizModal.hidden=false;});
-quizCloseButton.addEventListener('click',()=>{quizModal.hidden=true;});
+quizCloseButton.addEventListener('click',()=>{quizModal.hidden=true;if('speechSynthesis' in window)window.speechSynthesis.cancel();});
 quizNextButton.addEventListener('click',()=>{if(quizNextButton.dataset.restart==='true'){quizIndex=0;quizScore=0;quizNextButton.dataset.restart='false';renderQuizQuestion();return;}if(!quizAnswered)return;if(quizIndex===quizQuestions.length-1){finishQuiz();return;}quizIndex++;renderQuizQuestion();});
-quizModal.addEventListener('click',event=>{if(event.target===quizModal)quizModal.hidden=true;});
-window.addEventListener('keydown',event=>{if(event.key==='Escape'&&!quizModal.hidden)quizModal.hidden=true;});
+quizModal.addEventListener('click',event=>{if(event.target===quizModal){quizModal.hidden=true;if('speechSynthesis' in window)window.speechSynthesis.cancel();}});
+window.addEventListener('keydown',event=>{if(event.key==='Escape'&&!quizModal.hidden){quizModal.hidden=true;if('speechSynthesis' in window)window.speechSynthesis.cancel();}});
 
 function chooseBridge(id, shouldSpeak=false){
   const bridge=bridgeCatalog.find(b=>b.id===id)||bridgeCatalog[0];
