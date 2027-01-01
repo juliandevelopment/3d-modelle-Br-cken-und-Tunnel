@@ -230,6 +230,18 @@ function buildScenery(id) {
     sceneryHill(-15,.8,-12,8,3,-1+5, id==='forth'?'#9cae91':'#8fae9d');
     sceneryHill(15,.8,-12,8,3,5,id==='forth'?'#9cae91':'#8fae9d');
     if(id==='forth'){sceneryHill(-18,1.6,-16,5,3.5,4,green2);sceneryHill(18,1.6,-16,5,3.5,4,green2);}
+  } else if(id==='marienbruecke'){
+    sceneryMesh(new THREE.PlaneGeometry(24,12),water,[7,-.54,-5],[-Math.PI/2,0,0]);
+    for(const x of [-7,-4,-1,2,5,8]){
+      sceneryTube([[x,-.48,-9],[x,-.48,9]],.035,'#51585a');
+      sceneryTube([[x+.22,-.48,-9],[x+.22,-.48,9]],.035,'#51585a');
+      for(let z=-8.5;z<=8.5;z+=.75) sceneryBox(.62,.07,.16,'#746b5c',[x+.11,-.49,z]);
+    }
+    for(let i=0;i<8;i++){
+      const x=-13+i*3.7;
+      sceneryBox(2.2,3.2+(i%3)*.5,1.8,'#c7c0b2',[x,1.1,-13]);
+      sceneryBox(2.3,.22,1.9,'#817a70',[x,2.85+(i%3)*.5,-13]);
+    }
   } else if(id==='stari-most'){
     sceneryMesh(new THREE.PlaneGeometry(32,18),water,[0,-.54,-7],[-Math.PI/2,0,0]);
     sceneryHill(-13,1.8,-10,7,4.5,5,'#9caa85');sceneryHill(13,1.8,-10,7,4.5,5,'#a6ad8c');
@@ -321,13 +333,13 @@ function addScaleChild(bridgeId) {
   // Figurenmaßstab aus der tatsächlichen Brückenbreite und der Modell-Fahrbahnbreite:
   // So ist eine 1,20-m-Figur auf breiten Großbrücken deutlich kleiner als auf schmalen Steinbrücken.
   const modelDeckWidth={
-    puppenbruecke:3.25,'golden-gate':2.7,brooklyn:2.7,'tower-bridge':3.34,
+    puppenbruecke:3.25,marienbruecke:3.2,'golden-gate':2.7,brooklyn:2.7,'tower-bridge':3.34,
     sydney:3.2,rialto:3.65,'ponte-vecchio':3.2,millau:3.2,akashi:2.7,
     forth:3.2,charles:3.2,'stari-most':3.2
   }[bridgeId] ?? 3.2;
-  const scale=modelDeckWidth/(bridgeDimensions[bridgeId]?.width || 20);
+  const scale=bridgeId==='marienbruecke' ? 0.19 : modelDeckWidth/(bridgeDimensions[bridgeId]?.width || 20);
   const deckTop={
-    puppenbruecke:2.66,'golden-gate':2.56,brooklyn:2.56,
+    puppenbruecke:2.66,marienbruecke:3.34,'golden-gate':2.56,brooklyn:2.56,
     'tower-bridge':2.54,sydney:2.56,rialto:3.93,
     'ponte-vecchio':2.76,millau:3.61,akashi:2.56,
     forth:2.61,charles:2.76,'stari-most':3.16
@@ -491,6 +503,41 @@ function buildBridgeModel(bridge) {
     data.figures.forEach((item,i)=>createFigure(item,figureXs[i],i%2===0?-1.02:1.02,i));
     const vasePositions=[[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
     data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
+  } else if(id==='marienbruecke'){
+    // Neunfeldrige Stahlbeton-Plattenbalkenbrücke mit mehreren Gerbergelenken.
+    const concrete=new THREE.MeshStandardMaterial({color:'#a9aaa4',roughness:.96});
+    const concreteLight=new THREE.MeshStandardMaterial({color:'#c6c5bb',roughness:.94});
+    const asphalt=new THREE.MeshStandardMaterial({color:'#555b5b',roughness:.98});
+    const spanLength=2.55, bridgeLength=spanLength*9, deckY=3.0;
+    box(bridgeLength,.34,3.65,asphalt,[0,deckY,0]);
+    box(bridgeLength,.16,3.82,concreteLight,[0,deckY+.24,0]);
+    for(const z of [-1.22,0,1.22]) box(bridgeLength,.78,.28,concrete,[0,deckY-.31,z]);
+    for(let i=1;i<=8;i++){
+      const x=-bridgeLength/2+i*spanLength;
+      box(.52,1.95,3.05,concrete,[x,1.72,0]);
+      box(.82,.24,3.5,concreteLight,[x,2.72,0]);
+      box(.34,.18,3.35,concrete,[x,2.49,0]);
+    }
+    for(const x of [-bridgeLength/2-.2,bridgeLength/2+.2]) box(.8,2.45,4.0,concrete,[x,1.9,0]);
+    for(let i=1;i<=7;i++){
+      const x=-bridgeLength/2+i*(bridgeLength/8);
+      box(.055,.025,3.72,darkStone,[x,deckY+.34,0]);
+      for(const z of [-1.22,0,1.22]) box(.07,.12,.34,darkStone,[x,deckY-.34,z]);
+    }
+    for(const z of [-1.78,1.78]){
+      box(bridgeLength,.20,.16,concreteLight,[0,deckY+.72,z]);
+      box(bridgeLength,.12,.12,concrete,[0,deckY+.88,z]);
+      for(let i=0;i<=36;i++) box(.075,.52,.075,concreteLight,[-bridgeLength/2+i*(bridgeLength/36),deckY+.48,z]);
+    }
+    box(bridgeLength,.025,.035,concreteLight,[0,deckY+.34,0]);
+    for(const z of [-1.35,1.35]) box(bridgeLength,.06,.42,concreteLight,[0,deckY+.35,z]);
+    for(let i=0;i<7;i++){
+      const x=-7.6+i*2.5;
+      const head=cylinder(.17,.18,.18,concreteLight,[x,1.78,-1.62],activeBridgeGroup,12);
+      head.rotation.x=Math.PI/2;
+      for(const eyeX of [x-.055,x+.055]) addMesh(new THREE.SphereGeometry(.018,8,8),darkStone,[eyeX,1.82,-1.73]);
+      addMesh(new THREE.SphereGeometry(.035,8,8),darkStone,[x,1.69,-1.73]);
+    }
   } else if(id==='golden-gate'){
     suspensionBridge('#c64e35',red,30,6.6,9.6,false,'#c64e35',true);
     // Art-Deco cross-bracing and iconic orange towers.
@@ -1254,6 +1301,7 @@ try {
 }
 const bridgeCatalog = [
   {id:'puppenbruecke',name:'Puppenbrücke',place:'Lübeck, Deutschland',year:'1774–1776',kind:'Historische Steinbrücke',description:'Die Lübecker Puppenbrücke ist für ihre barocken Figuren und Schmuckvasen bekannt. Die Originalskulpturen befinden sich heute im St.-Annen-Museum; auf der Brücke stehen Nachbildungen.',wiki:'Puppenbrücke',wikiLang:'de',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke'},
+  {id:'marienbruecke',name:'Marienbrücke',place:'Lübeck, Deutschland',year:'1919 (heutige Konstruktion 1933)',kind:'Neunfeldrige Stahlbeton-Plattenbalkenbrücke',description:'Die Marienbrücke verbindet St. Lorenz mit der Lübecker Altstadt. Sie überquert die Gleise der nördlichen Bahnhofszufahrt und den Stadtgraben. Die heutige Konstruktion stammt aus dem Jahr 1933; die Brücke wurde 1919 erstmals als Verbindung gebaut. Unter dem Bauwerk sind bei niedrigem Wasserstand kunstvoll gehauene steinerne Köpfe zu sehen.',wiki:'Marienbrücke (Lübeck)',wikiLang:'de',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/marienbruecke'},
   {id:'golden-gate',name:'Golden Gate Bridge',place:'San Francisco, USA',year:'1937',kind:'Hängebrücke',description:'Die orange-rote Hängebrücke überspannt die Golden-Gate-Straße und verbindet San Francisco mit Marin County. Ihre Art-déco-Türme und die markante Farbe machen sie zu einem der bekanntesten Brückenbauwerke der Welt.',wiki:'Golden Gate Bridge',wikiLang:'en',source:'https://www.goldengate.org/bridge/history-research/bridge-construction/'},
   {id:'tower-bridge',name:'Tower Bridge',place:'London, Vereinigtes Königreich',year:'1894',kind:'Klapp- und Hängebrücke',description:'Die Tower Bridge kombiniert zwei markante neugotische Türme mit beweglichen Klappteilen, die für den Schiffsverkehr geöffnet werden können.',wiki:'Tower Bridge',wikiLang:'en',source:'https://www.towerbridge.org.uk/discover'},
   {id:'brooklyn',name:'Brooklyn Bridge',place:'New York City, USA',year:'1883',kind:'Hängebrücke mit Schrägseil-Elementen',description:'Die Brooklyn Bridge verbindet Manhattan und Brooklyn. Ihre steinernen neugotischen Türme, die Stahlseile und die erhöhte Fußgängerpromenade prägen das Stadtbild.',wiki:'Brooklyn Bridge',wikiLang:'en',source:'https://www.nyc.gov/html/dot/html/bridges/brooklyn_bridge.shtml'},
@@ -1268,6 +1316,7 @@ const bridgeCatalog = [
 ];
 const bridgeDimensions = {
   puppenbruecke:{length:28,width:12,height:4},
+  marienbruecke:{length:175,width:17.5,height:9.7},
   'golden-gate':{length:2737,width:27,height:227},
   'tower-bridge':{length:244,width:22,height:65},
   brooklyn:{length:1825,width:26,height:84},
@@ -1339,6 +1388,7 @@ const listDivider=listSection.previousElementSibling;
 
 const bridgePrinciples = {
   'puppenbruecke':'Die Puppenbrücke ist eine gemauerte Steinbogenbrücke mit einem flachen Hauptbogen. Das Mauerwerk leitet die Last überwiegend als Druck entlang des Bogens zu den massiven Widerlagern an den Ufern.',
+  'marienbruecke':'Die Marienbrücke ist eine mehrfeldrige Stahlbeton-Plattenbalkenbrücke. Die Fahrbahnplatte und ihre Längsstege leiten die Verkehrslasten auf mehrere Pfeiler und Widerlager; Gerbergelenke ermöglichen die gelenkige Verbindung einzelner Trägerabschnitte.',
   'golden-gate':'Das ist eine Hängebrücke: Das Gewicht der Fahrbahn wird über senkrechte Hänger in die großen, gekrümmten Hauptkabel geleitet. Diese ziehen an den Türmen und werden an den Ufern verankert; die Türme leiten ihre Druckkräfte in die Fundamente.',
   'tower-bridge':'Die Tower Bridge kombiniert eine bewegliche Klappbrücke mit einer festen Hängebrückenkonstruktion: Beim Öffnen drehen sich die beiden Fahrbahnhälften um ihre Lager, während Gegengewichte das Anheben erleichtern.',
   'brooklyn':'Die Brooklyn Bridge ist eine Hängebrücke mit zusätzlichen Schrägseilen: Hauptkabel tragen die Fahrbahn über Hänger, während die steinernen Türme die Kabelkräfte als Druck in die Fundamente ableiten.',
@@ -1354,6 +1404,7 @@ const bridgePrinciples = {
 
 const bridgeHighlights = {
   'puppenbruecke':'Besonders sind die barocken Figuren und Schmuckvasen, die der Brücke ihren Namen geben.',
+  'marienbruecke':'Besonders sind die lange, flache Betonbrücke über Bahngleise und Stadtgraben sowie die steinernen Köpfe unter dem Bauwerk.',
   'golden-gate':'Besonders sind ihre weithin sichtbaren orange-roten Türme und die gewaltige Spannweite über dem Golden Gate.',
   'tower-bridge':'Besonders ist die bewegliche Klappbrücke, deren zwei Fahrbahnteile für Schiffe geöffnet werden können.',
   'brooklyn':'Besonders ist die neugotische Steinarchitektur mit den großen Spitzbogenöffnungen und der erhöhten Fußgängerpromenade.',
@@ -1370,6 +1421,7 @@ const bridgeHighlights = {
 
 const quizQuestions = [
 {q:'Welches Grundprinzip trägt die Puppenbrücke?',a:['Ein gemauerter Steinbogen','Eine Hängebrücke mit Hauptkabeln','Eine Schrägseilbrücke mit hohen Pylonen','Eine Stahlbogenbrücke'],correct:0,why:bridgePrinciples['puppenbruecke']},
+{q:'Wie werden die Lasten der Marienbrücke weitergeleitet?',a:['Über Hauptkabel zu hohen Türmen','Über eine Reihe von Betonstützen und Längsstege','Über einen einzigen Steinbogen','Über bewegliche Klappteile'],correct:1,why:bridgePrinciples['marienbruecke']},
 {q:'Wie wird die Fahrbahn der Golden Gate Bridge getragen?',a:['Durch einen großen Stahlbogen','Durch senkrechte Hänger an gekrümmten Hauptkabeln','Durch dreieckige Fachwerkausleger','Durch massive Steinbögen'],correct:1,why:bridgePrinciples['golden-gate']},
 {q:'Was erleichtert das Anheben der beweglichen Fahrbahnhälften der Tower Bridge?',a:['Schrägseile','Steinerne Gewölbe','Gegengewichte','Ein durchgehender Stahlbogen'],correct:2,why:bridgePrinciples['tower-bridge']},
 {q:'Welche Konstruktion beschreibt die Brooklyn Bridge in der Tour?',a:['Eine reine Balkenbrücke','Eine Hängebrücke mit zusätzlichen Schrägseilen','Eine einbogige Steinbrücke','Eine Klappbrücke mit Gegengewichten'],correct:1,why:bridgePrinciples['brooklyn']},
