@@ -1,0 +1,188 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const viewport = document.querySelector('#viewport');
+const loading = document.querySelector('#loading');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#182631');
+scene.fog = new THREE.Fog('#182631', 24, 58);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 150);
+camera.position.set(13, 9, 15);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+viewport.prepend(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.8, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 5;
+controls.maxDistance = 32;
+controls.maxPolarAngle = Math.PI * 0.48;
+
+scene.add(new THREE.HemisphereLight(0xdce9f0, 0x53616a, 2.0));
+const sun = new THREE.DirectionalLight(0xffe6c1, 3.1);
+sun.position.set(-7, 14, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x9bbbd0, 1.1);
+fill.position.set(8, 6, -9);
+scene.add(fill);
+
+const stone = new THREE.MeshStandardMaterial({ color: '#b7aa91', roughness: 0.88 });
+const paleStone = new THREE.MeshStandardMaterial({ color: '#d1c4aa', roughness: 0.78 });
+const darkStone = new THREE.MeshStandardMaterial({ color: '#827a6c', roughness: 0.92 });
+const waterMat = new THREE.MeshStandardMaterial({ color: '#345765', roughness: 0.32, metalness: 0.08 });
+const metalMat = new THREE.MeshStandardMaterial({ color: '#454c4c', roughness: 0.65 });
+
+function addMesh(geometry, material, position, parent = scene, name = '') {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(...position);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  if (name) mesh.name = name;
+  parent.add(mesh);
+  return mesh;
+}
+function box(w,h,d,mat,pos,parent=scene){return addMesh(new THREE.BoxGeometry(w,h,d),mat,pos,parent);}
+function cylinder(rt,rb,h,mat,pos,parent=scene,segments=16){return addMesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat,pos,parent);}
+
+// Calm water plane and river banks.
+const water = addMesh(new THREE.PlaneGeometry(80, 80), waterMat, [0, -0.65, 0]);
+water.rotation.x = -Math.PI / 2;
+box(80, 1.2, 8, new THREE.MeshStandardMaterial({color:'#66736f'}), [0,-1.25,-8]);
+box(80, 1.2, 8, new THREE.MeshStandardMaterial({color:'#66736f'}), [0,-1.25,8]);
+
+// Bridge deck and three simplified masonry arches.
+box(17, 0.62, 3.25, stone, [0, 2.25, 0]);
+box(17.2, 0.18, 3.42, paleStone, [0, 2.63, 0]);
+for (const x of [-5.4, 0, 5.4]) {
+  const pier = box(1.0, 2.55, 3.0, darkStone, [x, 0.8, 0]);
+  const cap = box(1.35, 0.22, 3.25, paleStone, [x, 2.15, 0]);
+  // Dark arch opening approximation between piers.
+}
+for (const z of [-1.47, 1.47]) {
+  box(17, 0.22, 0.2, paleStone, [0, 3.05, z]);
+  for (let i=0;i<=24;i++) {
+    const x=-8.1+i*0.675;
+    box(0.13,0.82,0.18,stone,[x,3.55,z]);
+  }
+}
+for (const x of [-8.15,8.15]) {
+  box(0.45,0.95,3.5,paleStone,[x,3.35,0]);
+  box(0.7,0.18,3.7,darkStone,[x,3.88,0]);
+}
+
+// Stylised, deliberately non-photorealistic figures on plinths.
+const hitTargets = [];
+function createFigure(item, x, z, index) {
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+  scene.add(group);
+  const base = box(0.82,0.48,0.82,darkStone,[0,3.05,0],group);
+  box(0.68,0.12,0.68,paleStone,[0,3.34,0],group);
+  cylinder(0.23,0.29,0.52,paleStone,[0,3.68,0],group);
+  const torso = addMesh(new THREE.SphereGeometry(0.31,18,14),paleStone,[0,4.2,0],group);
+  torso.scale.set(0.9,1.3,0.65);
+  const head = addMesh(new THREE.SphereGeometry(0.19,16,12),paleStone,[0,4.72,0],group);
+  const crown = cylinder(0.18,0.2,0.14, index===0 ? new THREE.MeshStandardMaterial({color:'#b99a5c',metalness:.55,roughness:.4}) : paleStone,[0,4.92,0],group);
+  const armL = addMesh(new THREE.CapsuleGeometry(0.075,0.48,4,8),paleStone,[-0.34,4.22,0],group); armL.rotation.z=-0.42;
+  const armR = addMesh(new THREE.CapsuleGeometry(0.075,0.48,4,8),paleStone,[0.34,4.22,0],group); armR.rotation.z=0.42;
+  group.traverse(o => { if(o.isMesh){o.userData.item=item;hitTargets.push(o);} });
+  group.userData.item=item;
+  return group;
+}
+function createVase(item,x,z) {
+  const group = new THREE.Group(); group.position.set(x,0,z); scene.add(group);
+  box(0.72,0.42,0.72,darkStone,[0,3.0,0],group);
+  cylinder(0.24,0.3,0.18,paleStone,[0,3.3,0],group);
+  cylinder(0.34,0.2,0.58,paleStone,[0,3.68,0],group);
+  cylinder(0.4,0.4,0.12,paleStone,[0,4.02,0],group);
+  cylinder(0.25,0.34,0.16,paleStone,[0,4.15,0],group);
+  group.traverse(o => { if(o.isMesh){o.userData.item=item;hitTargets.push(o);} });
+  group.userData.item=item;
+}
+function createFallbackItems(){
+  const names = [
+    ['statue_freiheit','Freiheit','allegory','Weibliche Allegorie mit Krone und einer Katze zu ihren Füßen.'],
+    ['statue_merkur','Merkur','deity','Der römische Gott des Handels.'],
+    ['statue_frieden','Frieden','allegory','Allegorie des Friedens.'],
+    ['statue_neptun','Neptun','deity','Der römische Meeres- und Flussgott.'],
+    ['statue_eintracht','Eintracht','allegory','Allegorie des Zusammenhalts.'],
+    ['statue_buergertugend','Bürgertugend','allegory','Eine wehrhafte Bürgerfigur in Rüstung.'],
+    ['statue_klugheit','Klugheit (Vorsicht)','allegory','Allegorie der Klugheit und Vorsicht.']
+  ].map(([id,name,type,description])=>({id,name,type,description,source:'https://www.luebeck.de/'}));
+  const vases = [
+    ['vase_ackerbau_viehzucht','Ackerbau und Viehzucht'],['vase_fleiss_sparsamkeit','Fleiß und Sparsamkeit'],
+    ['vase_wissenschaft_kuenste','Wissenschaft und Künste'],['vase_vaterlandsliebe','Vaterlandsliebe und Patriotismus']
+  ].map(([id,name])=>({id,name,type:'relief_vase',description:'Allegorische Darstellung auf einer der vier Schmuckvasen.',source:'https://www.luebeck.de/'}));
+  return {figures:names,vases};
+}
+let data;
+try {
+  const response = await fetch('../app/src/main/assets/data/sculptures.json');
+  if (!response.ok) throw new Error('Daten nicht erreichbar');
+  data = await response.json();
+} catch (error) {
+  data = createFallbackItems();
+}
+const figureXs = [-7.1,-4.75,-2.4,0,2.4,4.75,7.1];
+data.figures.forEach((item,i)=>createFigure(item,figureXs[i], i%2===0 ? -1.02 : 1.02,i));
+const vasePositions = [[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
+data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
+
+const list = document.querySelector('#object-list');
+const title = document.querySelector('#detail-title');
+const type = document.querySelector('#detail-type');
+const description = document.querySelector('#detail-description');
+const source = document.querySelector('#detail-source');
+let selectedId = null;
+const allItems = [...data.figures,...data.vases];
+function selectItem(item) {
+  selectedId = item.id;
+  title.textContent = item.name;
+  type.textContent = item.type === 'deity' ? 'Götterfigur' : item.type === 'relief_vase' ? 'Schmuckvase' : 'Allegorische Figur';
+  description.textContent = item.description;
+  source.href = item.source || 'https://www.luebeck.de/';
+  source.textContent = 'Quelle und Hintergrund ↗';
+  document.querySelectorAll('.object-button').forEach(button=>button.classList.toggle('active',button.dataset.id===item.id));
+}
+allItems.forEach(item=>{
+  const button=document.createElement('button');
+  button.className='object-button';button.type='button';button.dataset.id=item.id;
+  button.innerHTML='<span></span><span>↗</span>';
+  button.firstElementChild.textContent=item.name;
+  button.addEventListener('click',()=>selectItem(item));
+  list.append(button);
+});
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  const rect=renderer.domElement.getBoundingClientRect();
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hit=raycaster.intersectObjects(hitTargets,false)[0];
+  if(hit?.object.userData.item) selectItem(hit.object.userData.item);
+});
+
+document.querySelector('#reset').addEventListener('click',()=>{
+  camera.position.set(13,9,15);controls.target.set(0,1.8,0);controls.update();
+});
+function resize(){
+  const w=viewport.clientWidth,h=viewport.clientHeight;
+  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+}
+new ResizeObserver(resize).observe(viewport);resize();
+loading.remove();
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+animate();
