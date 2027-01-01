@@ -919,7 +919,6 @@ function chooseBridge(id, shouldSpeak=false){
   type.textContent=bridge.kind+' · '+bridge.year;
   const dimensions=bridgeDimensions[bridge.id];
   description.textContent=bridge.description+(dimensions?`\n\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
-  if(shouldSpeak) playBridgeTour({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. ${bridgeHighlights[bridge.id] || bridge.description}`});
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
   listSection.hidden=!isPuppen;listDivider.hidden=!isPuppen;
@@ -935,6 +934,7 @@ function chooseBridge(id, shouldSpeak=false){
     });
   }
   camera.position.set(13,9,15);controls.target.set(0,2.5,0);controls.update();
+  if(shouldSpeak) playBridgeTour({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. ${bridgeHighlights[bridge.id] || bridge.description}`});
 }
 bridgeCatalog.forEach(b=>{const option=document.createElement('option');option.value=b.id;option.textContent=b.name;bridgeSelect.append(option);});
 bridgeSelect.addEventListener('change',()=>chooseBridge(bridgeSelect.value,true));
