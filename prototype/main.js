@@ -396,7 +396,7 @@ const bridgeDimensions = {
   charles:{length:516,width:9.5,height:20},
   'stari-most':{length:30,width:4.5,height:20}
 };
-\nconst list = document.querySelector('#object-list');
+const list = document.querySelector('#object-list');
 const title = document.querySelector('#detail-title');
 const type = document.querySelector('#detail-type');
 const description = document.querySelector('#detail-description');
