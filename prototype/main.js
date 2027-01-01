@@ -473,6 +473,16 @@ function buildBridgeModel(bridge) {
       tube([[x,3.3,.96],[x,5.2,-.96]],.065,red);
       tube([[x,5.2,.96],[x,7.15,-.96]],.065,red);
     }
+    // Exposed stiffening truss under the roadway, visible from a low camera angle.
+    for(const z of [-1.34,1.34]){
+      tube([[-9.4,1.72,z],[9.4,1.72,z]],.075,red);
+      for(let k=0;k<24;k++){
+        const x=-9.2+k*.8, nx=x+.8;
+        tube([[x,2.08,z],[nx,1.72,z]],.042,red);
+        tube([[x,1.72,z],[nx,2.08,z]],.042,red);
+      }
+    }
+    for(let x=-9;x<=9;x+=1.6) box(.08,.34,2.7,red,[x,1.82,0]);
   } else if(id==='brooklyn'){
     suspensionBridge('#827c70',stone,18,5.5,5.6,true);
     for(const x of [-5.6,5.6]){
@@ -771,6 +781,14 @@ function buildBridgeModel(bridge) {
     }
   }
   if(id==='ponte-vecchio'){
+    // Vasari Corridor: a raised, enclosed passage along the upper side of the shops.
+    box(15.8,.48,.62,stone,[0,5.35,-1.23]);
+    box(15.8,.16,.72,darkStone,[0,5.68,-1.23]);
+    for(let x=-7.4;x<=7.4;x+=.8){
+      box(.46,.42,.045,paleStone,[x,5.36,-.89]);
+      box(.06,.48,.055,darkStone,[x-.25,5.36,-.86]);
+      box(.06,.48,.055,darkStone,[x+.25,5.36,-.86]);
+    }
     // More continuous shop frontage, windows and the characteristic central tower.
     for(const x of [-7.2,-5.0,-2.8,2.8,5.0,7.2]){
       for(const z of [-1.0,1.0]){
@@ -1008,7 +1026,13 @@ function buildBridgeModel(bridge) {
     }
     for(const z of [-1.7,1.7]){
       tube([[-8.8,3.35,z],[-4.5,3.7,z],[0,3.82,z],[4.5,3.7,z],[8.8,3.35,z]],.11,white);
+      for(let x=-8.5;x<=8.5;x+=.65){
+        const y=3.30+.48*(1-Math.abs(x)/9);
+        box(.12,.52,.16,paleStone,[x,y,z]);
+      }
     }
+    // Stone parapet end blocks and visible voussoir-like joints along the arch.
+    for(const x of [-8.7,8.7]) box(.65,1.35,3.5,darkStone,[x,2.25,0]);
   }
   if(id==='puppenbruecke'){
     // Stone joints and decorative corner posts make the small bridge less slab-like.
