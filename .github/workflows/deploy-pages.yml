@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: node --input-type=module --check < prototype/main.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload prototype
