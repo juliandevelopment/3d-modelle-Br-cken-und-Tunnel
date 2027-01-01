@@ -159,7 +159,7 @@ try {
 } catch (error) {
   data = createFallbackItems();
 }
-const figureXs = [-7.1,-4.75,-2.4,0,2.4,4.75,7.1];
+const figureXs = [-7.2,-5.15,-3.1,-1.05,1.05,3.1,5.15,7.2];
 data.figures.forEach((item,i)=>createFigure(item,figureXs[i], i%2===0 ? -1.02 : 1.02,i));
 const vasePositions = [[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
 data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
@@ -171,11 +171,18 @@ const description = document.querySelector('#detail-description');
 const source = document.querySelector('#detail-source');
 let selectedId = null;
 const allItems = [...data.figures,...data.vases];
+function speakItem(item) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(item.narration || `${item.name}. ${item.description}`);
+  utterance.lang = 'de-DE'; utterance.rate = 0.92; utterance.pitch = 1;
+  window.speechSynthesis.speak(utterance);
+}
 function selectItem(item) {
   selectedId = item.id;
   title.textContent = item.name;
   type.textContent = item.type === 'deity' ? 'Götterfigur' : item.type === 'relief_vase' ? 'Schmuckvase' : 'Allegorische Figur';
-  description.textContent = item.description;
+  description.textContent = item.description;\n  speakItem(item);
   source.href = item.source || 'https://www.luebeck.de/';
   source.textContent = 'Quelle und Hintergrund ↗';
   document.querySelectorAll('.object-button').forEach(button=>button.classList.toggle('active',button.dataset.id===item.id));
