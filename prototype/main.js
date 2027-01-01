@@ -520,6 +520,169 @@ function buildBridgeModel(bridge) {
     }
   }
 
+
+  // Fine construction details: road joints, deck edges, clocks, lights and
+  // bridge-specific steel or masonry members. Kept lightweight for mobile.
+  const roadY={
+    'golden-gate':2.57,'brooklyn':2.57,'tower-bridge':2.58,
+    'sydney':2.57,'millau':3.63,'akashi':2.57,'forth':2.62
+  };
+  if(roadY[id]){
+    const y=roadY[id];
+    box(18,.055,.10,id==='golden-gate'?red:darkStone,[0,y,-1.34]);
+    box(18,.055,.10,id==='golden-gate'?red:darkStone,[0,y,1.34]);
+    for(let i=0;i<18;i++){
+      const x=-8.5+i;
+      box(.48,.025,.075,paleStone,[x,y+.035,0]);
+      if(i%2===0){
+        box(.08,.025,.09,paleStone,[x,y+.035,-.72]);
+        box(.08,.025,.09,paleStone,[x,y+.035,.72]);
+      }
+    }
+  }
+  if(id==='golden-gate'){
+    // More recognisable Art-Deco tower caps, inset panels and cross-bracing.
+    for(const x of [-5.8,5.8]){
+      for(const z of [-.97,.97]){
+        box(.3,.34,.38,red,[x,8.85,z]);
+        box(.38,.12,.46,red,[x,9.08,z]);
+      }
+      for(const y of [4.0,5.0,6.0,7.0]){
+        for(const z of [-.98,.98]) box(.055,.48,.045,paleStone,[x+.13,y,z]);
+      }
+      for(const side of [-1,1]){
+        tube([[x,3.35,side*.95],[x,7.7,-side*.95]],.045,red);
+        tube([[x,7.7,side*.95],[x,3.35,-side*.95]],.045,red);
+      }
+    }
+  }
+  if(id==='tower-bridge'){
+    // Large clock faces on the two tower fronts, with simple hands and bezels.
+    for(const x of [-4.65,4.65]) for(const z of [-1.62,1.62]){
+      const face=cylinder(.47,.47,.055,paleStone,[x,6.15,z],activeBridgeGroup,32);
+      face.rotation.x=Math.PI/2;
+      const rim=cylinder(.53,.53,.065,gold,[x,6.15,z+(z>0?.04:-.04)],activeBridgeGroup,32);
+      rim.rotation.x=Math.PI/2;
+      box(.045,.31,.035,darkStone,[x,6.23,z+(z>0?.09:-.09)]);
+      box(.25,.045,.035,darkStone,[x+.1,6.08,z+(z>0?.09:-.09)]);
+    }
+    for(const x of [-8.9,8.9]){
+      box(.42,1.25,.42,darkStone,[x,3.15,0]);
+      box(.56,.14,.56,gold,[x,3.83,0]);
+    }
+    for(const z of [-1.45,1.45]){
+      for(let i=0;i<9;i++) box(.07,.08,.07,gold,[-4.0+i,2.88,z]);
+    }
+  }
+  if(id==='brooklyn'){
+    // Stone tower bands and the paired pointed-arch silhouette.
+    for(const x of [-5.6,5.6]){
+      for(const y of [3.2,4.9,6.6,7.9]){
+        box(2.0,.16,2.05,paleStone,[x,y,0]);
+      }
+      for(const z of [-.44,.44]){
+        const arch=new THREE.TorusGeometry(.42,.075,8,24,Math.PI);
+        const trim=addMesh(arch,paleStone,[x,7.15,z]);
+        trim.rotation.x=Math.PI/2;
+      }
+    }
+  }
+  if(id==='sydney'){
+    // Cross-lattice between the parallel arch ribs and substantial arch shoes.
+    for(const z of [-.72,.72]){
+      for(let i=4;i<37;i+=4){
+        const x1=-8.5+i*17/40, x2=-8.5+(i+4)*17/40;
+        const y1=2.8+5.2*Math.sin(Math.PI*i/40);
+        const y2=2.8+5.2*Math.sin(Math.PI*(i+4)/40);
+        tube([[x1,y1,z],[x2,y2-.55,z]],.045,steel);
+        tube([[x1,y1-.55,z],[x2,y2,z]],.045,steel);
+      }
+    }
+    for(const x of [-8.45,8.45]){
+      for(const z of [-.8,.8]){
+        box(.85,.32,.5,darkStone,[x,2.68,z]);
+        box(.95,.12,.62,steel,[x,2.48,z]);
+      }
+    }
+  }
+  if(id==='ponte-vecchio'){
+    // Individual roof ridges, chimney stacks and masonry shop divisions.
+    for(const x of [-7.2,-5,-2.8,2.8,5,7.2]){
+      for(const z of [-1,1]){
+        box(.10,1.5,.12,darkStone,[x+.78,4.2,z]);
+        box(.22,.32,.22,stone,[x+.78,5.05,z]);
+      }
+    }
+    for(const x of [-8,-4,4,8]) box(.12,1.45,2.2,darkStone,[x,4.0,0]);
+  }
+  if(id==='millau'){
+    // Pylon crossheads, pier caps and a continuous underside girder.
+    box(20,.34,.42,darkStone,[0,3.0,0]);
+    for(const x of [-8,-4,0,4,8]){
+      const h=x===0?8.5:x===-4||x===4?7.2:5.8;
+      box(.72,.3,.85,white,[x,3.42+h,0]);
+      box(.18,.22,3.5,steel,[x,3.85,0]);
+    }
+    for(const z of [-1.62,1.62]) box(20,.38,.16,white,[0,3.72,z]);
+  }
+  if(id==='akashi'){
+    // Tower crossheads and paired cable anchor blocks at both ends.
+    for(const x of [-6.2,6.2]){
+      box(1.45,.42,2.7,steel,[x,10.35,0]);
+      for(const z of [-.95,.95]){
+        box(.56,.36,.48,white,[x,10.75,z]);
+        for(let y=4.0;y<9.5;y+=1.1) box(.09,.12,2.0,paleStone,[x,y,0]);
+      }
+    }
+    for(const z of [-1.2,1.2]){
+      tube([[-9.8,3.05,z],[-6.2,10.2,z],[0,4.05,z],[6.2,10.2,z],[9.8,3.05,z]],.045,steel);
+    }
+  }
+  if(id==='forth'){
+    // Dense riveted gusset plates and top chords across all three cantilevers.
+    for(const x of [-6.2,0,6.2]){
+      for(const z of [-1,1]){
+        box(5.5,.18,.18,red,[x,9.65,z]);
+        for(let k=0;k<7;k++){
+          const xx=x-2.4+k*.8;
+          box(.16,.16,.12,darkStone,[xx,2.8,z]);
+          box(.16,.16,.12,darkStone,[xx,9.65,z]);
+        }
+      }
+      box(1.35,.24,2.85,red,[x,10.12,0]);
+    }
+  }
+  if(id==='charles'){
+    // More pronounced balustrade caps and plinths below the statues.
+    for(const z of [-1.48,1.48]){
+      box(18,.16,.28,stone,[0,3.55,z]);
+      for(let i=0;i<=28;i++) box(.10,.52,.12,paleStone,[-8.8+i*.63,3.75,z]);
+    }
+  }
+  if(id==='stari-most'){
+    // Distinct pale stone parapets and individual paving slabs on the crest.
+    for(let i=0;i<24;i++){
+      const x=-8.7+i*.75;
+      const y=2.65+.08*Math.cos((x/9)*Math.PI);
+      box(.68,.09,3.2,paleStone,[x,y,0]);
+    }
+    for(const z of [-1.7,1.7]){
+      tube([[-8.8,3.35,z],[-4.5,3.7,z],[0,3.82,z],[4.5,3.7,z],[8.8,3.35,z]],.11,white);
+    }
+  }
+  if(id==='puppenbruecke'){
+    // Stone joints and decorative corner posts make the small bridge less slab-like.
+    for(const x of [-7.0,-3.5,0,3.5,7.0]){
+      for(const z of [-1.62,1.62]){
+        box(.22,.42,.24,darkStone,[x,2.75,z]);
+        cylinder(.17,.17,.12,gold,[x,3.02,z],activeBridgeGroup,12);
+      }
+    }
+    for(let x=-7.5;x<=7.5;x+=1.5){
+      box(.045,.7,3.2,paleStone,[x,.75,0]);
+    }
+  }
+
   // Geometry is authored in a consistent viewing scale. Applying real-world
   // ratios to these schematic meshes flattened short bridges such as Puppenbrücke.
   activeBridgeGroup.scale.set(1,1,1);
@@ -731,7 +894,10 @@ function germanVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   const german = voices.filter(v => /^de(-|_)/i.test(v.lang));
-  return german.find(v => /natural|premium|enhanced|neural|anna|google|siri/i.test(v.name))
+  // Prefer higher-quality installed/remote voices and Siri voices where iOS exposes them.
+  return german.find(v => /siri|premium|enhanced|natural|neural/i.test(v.name))
+    || german.find(v => /anna|petra|markus|helena/i.test(v.name))
+    || german.find(v => /de-DE/i.test(v.lang) && !v.localService)
     || german.find(v => /de-DE/i.test(v.lang))
     || german[0]
     || null;
@@ -743,8 +909,8 @@ function speakItem(item) {
   synth.resume();
   const utterance = new SpeechSynthesisUtterance(item.narration || `${item.name}. ${item.description}`);
   utterance.lang = 'de-DE';
-  utterance.rate = 0.88;
-  utterance.pitch = 1.02;
+  utterance.rate = 0.96;
+  utterance.pitch = 1.0;
   const voice = germanVoice();
   if (voice) utterance.voice = voice;
   return new Promise(resolve => {
