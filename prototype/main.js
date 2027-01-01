@@ -9,10 +9,10 @@ scene.fog = new THREE.Fog('#182631', 24, 58);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 150);
 camera.position.set(13, 9, 15);
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+// Disable realtime shadows: they cause unnecessary GPU load and visual shimmer on mobile Safari.
+renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -29,7 +29,7 @@ controls.maxPolarAngle = Math.PI * 0.48;
 scene.add(new THREE.HemisphereLight(0xdce9f0, 0x53616a, 2.0));
 const sun = new THREE.DirectionalLight(0xffe6c1, 3.1);
 sun.position.set(-7, 14, 8);
-sun.castShadow = true;
+sun.castShadow = false;
 sun.shadow.mapSize.set(2048, 2048);
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0x9bbbd0, 1.1);
@@ -77,9 +77,9 @@ function railings(length=18,width=1.45,y=3.0,material=metalMat) {
     for(let i=0;i<=Math.floor(length/.55);i++) box(.07,.72,.07,material,[-length/2+i*.55,y+.4,z]);
   }
 }
-function suspensionBridge(color='#b7aa91', towerColor=paleStone, span=18, towerHeight=6.5, towerX=5.7, withStoneTowers=false) {
+function suspensionBridge(color='#b7aa91', towerColor=paleStone, span=18, towerHeight=6.5, towerX=5.7, withStoneTowers=false, cableColor='#3c4548') {
   const deckMat=new THREE.MeshStandardMaterial({color,roughness:.72});
-  const cableMat=new THREE.MeshStandardMaterial({color:'#3c4548',metalness:.45,roughness:.5});
+  const cableMat=new THREE.MeshStandardMaterial({color:cableColor,metalness:.25,roughness:.62});
   deck(span,2.7,2.15,deckMat);
   for(const x of [-towerX,towerX]){
     for(const z of [-.95,.95]) box(.42,towerHeight, .34,towerColor,[x,towerHeight/2+2.35,z]);
@@ -142,7 +142,7 @@ function buildBridgeModel(bridge) {
     const vasePositions=[[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
     data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
   } else if(id==='golden-gate'){
-    suspensionBridge('#c64e35',red,19,6.6,5.8);
+    suspensionBridge('#c64e35',red,19,6.6,5.8,false,'#c64e35');
     // Art-Deco cross-bracing and iconic orange towers.
     for(const x of [-5.8,5.8]){
       for(const z of [-.96,.96]) box(.22,6.6,.22,red,[x,5.45,z]);
