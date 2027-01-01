@@ -303,17 +303,29 @@ function addScaleChild(bridgeId) {
   part(new THREE.SphereGeometry(.008,8,8),dark,[-.024,.69,.165]);
   part(new THREE.SphereGeometry(.008,8,8),dark,[.024,.69,.165]);
   // Modellfahrbahn-Höhe je Brücke; die Figur ist ungefähr 1,20 m hoch.
+  // Figurenmaßstab aus der tatsächlichen Brückenbreite und der Modell-Fahrbahnbreite:
+  // So ist eine 1,20-m-Figur auf breiten Großbrücken deutlich kleiner als auf schmalen Steinbrücken.
+  const modelDeckWidth={
+    puppenbruecke:3.25,'golden-gate':2.7,brooklyn:2.7,'tower-bridge':3.34,
+    sydney:3.2,rialto:3.65,'ponte-vecchio':3.2,millau:3.2,akashi:2.7,
+    forth:3.2,charles:3.2,'stari-most':3.2
+  }[bridgeId] ?? 3.2;
+  const scale=modelDeckWidth/(bridgeDimensions[bridgeId]?.width || 20);
   const deckTop={
-    puppenbruecke:2.66,'golden-gate':2.49,brooklyn:2.49,
-    'tower-bridge':2.54,sydney:2.49,
-    rialto:(.25+3.0*Math.sin(Math.PI*((-6.7+9)/18))+.68),
-    'ponte-vecchio':2.69,millau:3.61,akashi:2.49,
-    forth:2.61,charles:2.69,'stari-most':3.16
+    puppenbruecke:2.66,'golden-gate':2.56,brooklyn:2.56,
+    'tower-bridge':2.54,sydney:2.56,rialto:3.93,
+    'ponte-vecchio':2.76,millau:3.61,akashi:2.56,
+    forth:2.61,charles:2.76,'stari-most':3.16
   }[bridgeId] ?? 2.6;
-  // Die Maßstabsfiguren stehen nebeneinander mittig auf der Fahrbahn.
-  group.position.set(0,deckTop,.48);
+  // Auf Millau und der Forth Bridge stehen die Figuren zwischen den Pylonen/Pfeilern,
+  // nicht auf deren Fundamenten. Alle anderen stehen mittig auf dem freien Geh-/Fahrweg.
+  const figureX=bridgeId==='millau'?1.5:bridgeId==='forth'?3.1:0;
+  const figureZ=.48*scale;
+  group.scale.setScalar(scale);
+  group.position.set(figureX,deckTop,figureZ);
   activeBridgeGroup.add(group);
   group.userData.isScaleFigure=true;
+  group.userData.figureScale=scale;
 
   // Erste Erwachsene: 1,68 m, hinter dem Kind; beide Hände liegen sichtbar auf seinen Schultern.
   const woman = new THREE.Group();
@@ -378,7 +390,8 @@ function addScaleChild(bridgeId) {
     womanPart(woman,new THREE.SphereGeometry(.075,10,8),paleSkin,[side*.22,.83,.53]);
   }
   // Direkt hinter dem Kind: Mantel fast am Rücken; Arme reichen nur noch bis zu den Schultern.
-  woman.position.set(0,deckTop,-.05);
+  woman.scale.setScalar(scale);
+  woman.position.set(figureX,deckTop,figureZ-.53*scale);
   activeBridgeGroup.add(woman);
 
   // Zweite Frau: ca. 1,75 m, rechts daneben, mit schulterlangem grauem Haar und langem hellblauem Regenmantel.
@@ -415,7 +428,8 @@ function addScaleChild(bridgeId) {
   womanPart(greyWoman,new THREE.SphereGeometry(.014,8,7),paleSkin,[0,1.545,.151],[1,.7,.7]);
   womanPart(greyWoman,new THREE.BoxGeometry(.035,.009,.008),faceEye,[0,1.505,.148]);
   addGlasses(greyWoman,1.59,.16);
-  greyWoman.position.set(.92,deckTop,-.30);
+  greyWoman.scale.setScalar(scale);
+  greyWoman.position.set(figureX+.92*scale,deckTop,figureZ-.78*scale);
   activeBridgeGroup.add(greyWoman);
 
 }
@@ -1200,18 +1214,18 @@ try {
   data = createFallbackItems();
 }
 const bridgeCatalog = [
-  {id:'puppenbruecke',name:'Puppenbrücke',place:'Lübeck, Deutschland',year:'1774–1776',kind:'Historische Steinbrücke',description:'Die Lübecker Puppenbrücke ist für ihre barocken Figuren und Schmuckvasen bekannt. Die Originalskulpturen befinden sich heute im St.-Annen-Museum; auf der Brücke stehen Nachbildungen.',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke'},
-  {id:'golden-gate',name:'Golden Gate Bridge',place:'San Francisco, USA',year:'1937',kind:'Hängebrücke',description:'Die orange-rote Hängebrücke überspannt die Golden-Gate-Straße und verbindet San Francisco mit Marin County. Ihre Art-déco-Türme und die markante Farbe machen sie zu einem der bekanntesten Brückenbauwerke der Welt.',source:'https://www.goldengate.org/bridge/history-research/bridge-construction/'},
-  {id:'tower-bridge',name:'Tower Bridge',place:'London, Vereinigtes Königreich',year:'1894',kind:'Klapp- und Hängebrücke',description:'Die Tower Bridge kombiniert zwei markante neugotische Türme mit beweglichen Klappteilen, die für den Schiffsverkehr geöffnet werden können.',source:'https://www.towerbridge.org.uk/discover'},
-  {id:'brooklyn',name:'Brooklyn Bridge',place:'New York City, USA',year:'1883',kind:'Hängebrücke mit Schrägseil-Elementen',description:'Die Brooklyn Bridge verbindet Manhattan und Brooklyn. Ihre steinernen neugotischen Türme, die Stahlseile und die erhöhte Fußgängerpromenade prägen das Stadtbild.',source:'https://www.nyc.gov/html/dot/html/bridges/brooklyn_bridge.shtml'},
-  {id:'sydney',name:'Sydney Harbour Bridge',place:'Sydney, Australien',year:'1932',kind:'Stahlbogenbrücke',description:'Der gewaltige Stahlbogen über dem Hafen von Sydney ist als „The Coathanger“ bekannt und bildet zusammen mit dem Opernhaus eine weltberühmte Stadtsilhouette.',source:'https://www.nsw.gov.au/visiting-and-exploring-nsw/locations-and-attractions/sydney-harbour-bridge'},
-  {id:'rialto',name:'Rialtobrücke',place:'Venedig, Italien',year:'1591',kind:'Steinerne Bogenbrücke',description:'Die Rialtobrücke überspannt den Canal Grande mit einem einzigen breiten Steinbogen. Auf der Brücke befinden sich Geschäfte und überdachte Passagen.',source:'https://www.veneziaunica.it/en/content/rialto-bridge'},
-  {id:'ponte-vecchio',name:'Ponte Vecchio',place:'Florenz, Italien',year:'1345 (heutige Brücke)',kind:'Segmentbogenbrücke mit Gebäuden',description:'Die mittelalterliche Brücke über den Arno ist dicht mit kleinen Geschäften bebaut und gehört zu den Wahrzeichen von Florenz.',source:'https://www.feelflorence.it/en/points-interest/ponte-vecchio'},
-  {id:'millau',name:'Millau-Viadukt',place:'Millau, Frankreich',year:'2004',kind:'Schrägseilbrücke',description:'Das Millau-Viadukt überspannt das Tarn-Tal mit schlankem Fahrbahnträger, hohen Pylonen und fächerförmig angeordneten Schrägseilen.',source:'https://www.leviaducdemillau.com/en'},
-  {id:'akashi',name:'Akashi-Kaikyō-Brücke',place:'Kobe–Awaji, Japan',year:'1998',kind:'Hängebrücke',description:'Die Akashi-Kaikyō-Brücke überspannt die Akashi-Straße und zählt zu den großen Spannweiten der Welt. Ihre hohen Türme und langen Hauptkabel prägen die Silhouette.',source:'https://www.jb-honshi.co.jp/english/bridge/akashi.html'},
-  {id:'forth',name:'Forth Bridge',place:'Queensferry, Schottland',year:'1890',kind:'Stahl-Fachwerk-Auslegerbrücke',description:'Die rote Eisenbahnbrücke über den Firth of Forth ist ein Meisterwerk des genieteten Stahlfachwerkbaus und UNESCO-Welterbe.',source:'https://www.theforthbridges.org/forth-bridge/'},
-  {id:'charles',name:'Karlsbrücke',place:'Prag, Tschechien',year:'1402 (Fertigstellung)',kind:'Historische Steinbogenbrücke',description:'Die Karlsbrücke führt über die Moldau. Ihre 16 Bögen tragen eine rund 516 Meter lange steinerne Fahrbahn. Berühmt ist sie als Freiluftgalerie mit 30 barocken Statuen und Figurengruppen; viele Originale sind heute durch Kopien ersetzt. Zu den bekanntesten Werken zählen Johannes Nepomuk, die Madonna mit dem heiligen Bernhard und die Vision der heiligen Luitgard.',source:'https://prague.eu/en/objevujte/charles-bridge-karluv-most/'},
-  {id:'stari-most',name:'Stari Most',place:'Mostar, Bosnien und Herzegowina',year:'1566 / 2004 wiederaufgebaut',kind:'Steinerne Bogenbrücke',description:'Die berühmte einbogige Brücke über die Neretva wurde im 16. Jahrhundert errichtet, im Krieg zerstört und originalgetreu wiederaufgebaut.',source:'https://whc.unesco.org/en/list/946/'}
+  {id:'puppenbruecke',name:'Puppenbrücke',place:'Lübeck, Deutschland',year:'1774–1776',kind:'Historische Steinbrücke',description:'Die Lübecker Puppenbrücke ist für ihre barocken Figuren und Schmuckvasen bekannt. Die Originalskulpturen befinden sich heute im St.-Annen-Museum; auf der Brücke stehen Nachbildungen.',wiki:'Puppenbrücke',wikiLang:'de',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke'},
+  {id:'golden-gate',name:'Golden Gate Bridge',place:'San Francisco, USA',year:'1937',kind:'Hängebrücke',description:'Die orange-rote Hängebrücke überspannt die Golden-Gate-Straße und verbindet San Francisco mit Marin County. Ihre Art-déco-Türme und die markante Farbe machen sie zu einem der bekanntesten Brückenbauwerke der Welt.',wiki:'Golden Gate Bridge',wikiLang:'en',source:'https://www.goldengate.org/bridge/history-research/bridge-construction/'},
+  {id:'tower-bridge',name:'Tower Bridge',place:'London, Vereinigtes Königreich',year:'1894',kind:'Klapp- und Hängebrücke',description:'Die Tower Bridge kombiniert zwei markante neugotische Türme mit beweglichen Klappteilen, die für den Schiffsverkehr geöffnet werden können.',wiki:'Tower Bridge',wikiLang:'en',source:'https://www.towerbridge.org.uk/discover'},
+  {id:'brooklyn',name:'Brooklyn Bridge',place:'New York City, USA',year:'1883',kind:'Hängebrücke mit Schrägseil-Elementen',description:'Die Brooklyn Bridge verbindet Manhattan und Brooklyn. Ihre steinernen neugotischen Türme, die Stahlseile und die erhöhte Fußgängerpromenade prägen das Stadtbild.',wiki:'Brooklyn Bridge',wikiLang:'en',source:'https://www.nyc.gov/html/dot/html/bridges/brooklyn_bridge.shtml'},
+  {id:'sydney',name:'Sydney Harbour Bridge',place:'Sydney, Australien',year:'1932',kind:'Stahlbogenbrücke',description:'Der gewaltige Stahlbogen über dem Hafen von Sydney ist als „The Coathanger“ bekannt und bildet zusammen mit dem Opernhaus eine weltberühmte Stadtsilhouette.',wiki:'Sydney Harbour Bridge',wikiLang:'en',source:'https://www.nsw.gov.au/visiting-and-exploring-nsw/locations-and-attractions/sydney-harbour-bridge'},
+  {id:'rialto',name:'Rialtobrücke',place:'Venedig, Italien',year:'1591',kind:'Steinerne Bogenbrücke',description:'Die Rialtobrücke überspannt den Canal Grande mit einem einzigen breiten Steinbogen. Auf der Brücke befinden sich Geschäfte und überdachte Passagen.',wiki:'Rialto Bridge',wikiLang:'en',source:'https://www.veneziaunica.it/en/content/rialto-bridge'},
+  {id:'ponte-vecchio',name:'Ponte Vecchio',place:'Florenz, Italien',year:'1345 (heutige Brücke)',kind:'Segmentbogenbrücke mit Gebäuden',description:'Die mittelalterliche Brücke über den Arno ist dicht mit kleinen Geschäften bebaut und gehört zu den Wahrzeichen von Florenz.',wiki:'Ponte Vecchio',wikiLang:'en',source:'https://www.feelflorence.it/en/points-interest/ponte-vecchio'},
+  {id:'millau',name:'Millau-Viadukt',place:'Millau, Frankreich',year:'2004',kind:'Schrägseilbrücke',description:'Das Millau-Viadukt überspannt das Tarn-Tal mit schlankem Fahrbahnträger, hohen Pylonen und fächerförmig angeordneten Schrägseilen.',wiki:'Millau Viaduct',wikiLang:'en',source:'https://www.leviaducdemillau.com/en'},
+  {id:'akashi',name:'Akashi-Kaikyō-Brücke',place:'Kobe–Awaji, Japan',year:'1998',kind:'Hängebrücke',description:'Die Akashi-Kaikyō-Brücke überspannt die Akashi-Straße und zählt zu den großen Spannweiten der Welt. Ihre hohen Türme und langen Hauptkabel prägen die Silhouette.',wiki:'Akashi Kaikyo Bridge',wikiLang:'en',source:'https://www.jb-honshi.co.jp/english/bridge/akashi.html'},
+  {id:'forth',name:'Forth Bridge',place:'Queensferry, Schottland',year:'1890',kind:'Stahl-Fachwerk-Auslegerbrücke',description:'Die rote Eisenbahnbrücke über den Firth of Forth ist ein Meisterwerk des genieteten Stahlfachwerkbaus und UNESCO-Welterbe.',wiki:'Forth Bridge',wikiLang:'en',source:'https://www.theforthbridges.org/forth-bridge/'},
+  {id:'charles',name:'Karlsbrücke',place:'Prag, Tschechien',year:'1402 (Fertigstellung)',kind:'Historische Steinbogenbrücke',description:'Die Karlsbrücke führt über die Moldau. Ihre 16 Bögen tragen eine rund 516 Meter lange steinerne Fahrbahn. Berühmt ist sie als Freiluftgalerie mit 30 barocken Statuen und Figurengruppen; viele Originale sind heute durch Kopien ersetzt. Zu den bekanntesten Werken zählen Johannes Nepomuk, die Madonna mit dem heiligen Bernhard und die Vision der heiligen Luitgard.',wiki:'Charles Bridge',wikiLang:'en',source:'https://prague.eu/en/objevujte/charles-bridge-karluv-most/'},
+  {id:'stari-most',name:'Stari Most',place:'Mostar, Bosnien und Herzegowina',year:'1566 / 2004 wiederaufgebaut',kind:'Steinerne Bogenbrücke',description:'Die berühmte einbogige Brücke über die Neretva wurde im 16. Jahrhundert errichtet, im Krieg zerstört und originalgetreu wiederaufgebaut.',wiki:'Stari Most',wikiLang:'en',source:'https://whc.unesco.org/en/list/946/'}
 ];
 const bridgeDimensions = {
   puppenbruecke:{length:28,width:12,height:4},
@@ -1232,6 +1246,41 @@ const title = document.querySelector('#detail-title');
 const type = document.querySelector('#detail-type');
 const description = document.querySelector('#detail-description');
 const source = document.querySelector('#detail-source');
+const bridgePhotoFigure=document.querySelector('#bridge-photo-figure');
+const bridgePhoto=document.querySelector('#bridge-photo');
+const bridgePhotoCaption=document.querySelector('#bridge-photo-caption');
+let bridgePhotoToken=0;
+async function loadBridgePhoto(bridge){
+  const token=++bridgePhotoToken;
+  bridgePhotoFigure.hidden=true;
+  bridgePhoto.removeAttribute('src');
+  bridgePhotoCaption.textContent='Originalfoto wird geladen …';
+  try{
+    const endpoint='https://'+(bridge.wikiLang||'en')+'.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(bridge.wiki);
+    const response=await fetch(endpoint,{headers:{Accept:'application/json'}});
+    if(!response.ok) throw new Error('Foto nicht verfügbar');
+    const info=await response.json();
+    if(token!==bridgePhotoToken) return;
+    const imageUrl=info.originalimage?.source||info.thumbnail?.source;
+    if(!imageUrl) throw new Error('Kein Bild im Artikel');
+    bridgePhoto.alt='Originalfoto: '+bridge.name;
+    bridgePhoto.onload=()=>{
+      if(token!==bridgePhotoToken) return;
+      bridgePhotoFigure.hidden=false;
+      bridgePhotoCaption.textContent='Originalaufnahme · '+(info.title||bridge.name)+' · Bildquelle: Wikipedia / Wikimedia Commons';
+    };
+    bridgePhoto.onerror=()=>{
+      if(token!==bridgePhotoToken) return;
+      bridgePhotoFigure.hidden=true;
+      bridgePhotoCaption.textContent='Das Originalfoto konnte gerade nicht geladen werden.';
+    };
+    bridgePhoto.src=imageUrl;
+  }catch(error){
+    if(token!==bridgePhotoToken) return;
+    bridgePhotoFigure.hidden=true;
+    bridgePhotoCaption.textContent='Für diese Brücke konnte gerade kein Originalfoto geladen werden.';
+  }
+}
 let selectedId = null;
 const allItems = [...data.figures,...data.vases];
 const bridgeSelect=document.querySelector('#bridge-select');
@@ -1332,6 +1381,7 @@ function chooseBridge(id, shouldSpeak=false){
   type.textContent=bridge.kind+' · '+bridge.year;
   const dimensions=bridgeDimensions[bridge.id];
   description.textContent=bridge.description+`\n\nKonstruktionsprinzip: ${bridgePrinciples[bridge.id] || 'Die Konstruktion leitet die Verkehrslasten über ihre tragenden Bauteile in die Widerlager und Fundamente.'}`+(dimensions?`\n\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
+  loadBridgePhoto(bridge);
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
   listSection.hidden=!isPuppen;listDivider.hidden=!isPuppen;
@@ -1459,9 +1509,11 @@ function playBridgeTour(item) {
       if(!child){endBridgeTour();return;}
       const childWorld=new THREE.Vector3();
       child.getWorldPosition(childWorld);
-      const zoomTarget=childWorld.clone().add(new THREE.Vector3(0,.76,0));
-      // Blick von vorne auf Gesicht und Maus-Aufdruck; sanftes Heranfahren nach dem Rundflug.
-      const zoomPosition=zoomTarget.clone().add(new THREE.Vector3(2.0,.8,3.2));
+      const figureScale=child.userData.figureScale || child.scale.y || 1;
+      const zoomTarget=childWorld.clone().add(new THREE.Vector3(0,.76*figureScale,0));
+      // Maßstabsabhängiger Nahblick, damit die kleine Figur auf Großbrücken im Bild bleibt.
+      const zoomDistance=Math.max(.65,3.2*figureScale);
+      const zoomPosition=zoomTarget.clone().add(new THREE.Vector3(.62*zoomDistance,.25*zoomDistance,zoomDistance));
       const fromPosition=camera.position.clone();
       const fromTarget=controls.target.clone();
       const zoomStart=performance.now();
