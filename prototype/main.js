@@ -100,14 +100,29 @@ function railings(length=18,width=1.45,y=3.0,material=metalMat) {
     for(let i=0;i<=Math.floor(length/.55);i++) box(.07,.72,.07,material,[-length/2+i*.55,y+.4,z]);
   }
 }
-function suspensionBridge(color='#b7aa91', towerColor=paleStone, span=18, towerHeight=6.5, towerX=5.7, withStoneTowers=false, cableColor='#3c4548') {
+function suspensionBridge(color='#b7aa91', towerColor=paleStone, span=18, towerHeight=6.5, towerX=5.7, withStoneTowers=false, cableColor='#3c4548', artDecoTaper=false) {
   const deckMat=new THREE.MeshStandardMaterial({color,roughness:.72});
   const cableMat=new THREE.MeshStandardMaterial({color:cableColor,metalness:.25,roughness:.62});
   deck(span,2.7,2.15,deckMat);
   for(const x of [-towerX,towerX]){
-    for(const z of [-.95,.95]) box(.42,towerHeight, .34,towerColor,[x,towerHeight/2+2.35,z]);
-    box(1.1,.32,2.3,towerColor,[x,towerHeight+2.35,0]);
-    box(.55,.28,2.3,towerColor,[x,2.5,0]);
+    for(const z of [-.95,.95]) {
+      if(artDecoTaper){
+        const upperZ=z*.88;
+        tube([[x-.18,2.35,z],[x-.13,towerHeight+2.35,upperZ]],.105,towerColor);
+        tube([[x+.18,2.35,z],[x+.13,towerHeight+2.35,upperZ]],.105,towerColor);
+        tube([[x-.18,2.35,z],[x+.18,2.35,z]],.105,towerColor);
+        tube([[x-.13,towerHeight+2.35,upperZ],[x+.13,towerHeight+2.35,upperZ]],.105,towerColor);
+      } else box(.42,towerHeight,.34,towerColor,[x,towerHeight/2+2.35,z]);
+    }
+    box(1.1,.32,artDecoTaper?1.95:2.3,towerColor,[x,towerHeight+2.35,0]);
+    box(.55,.28,artDecoTaper?1.95:2.3,towerColor,[x,2.5,0]);
+    if(artDecoTaper){
+      [[3.65,1.78],[5.15,1.48],[6.65,1.18],[7.95,.92]].forEach(([y,w])=>box(.18,.16,w,towerColor,[x,y,0]));
+      for(const s of [-1,1]){
+        tube([[x-s*.18,3.55,-.95],[x-s*.10,5.12,-.72],[x,6.62,-.58]],.045,towerColor);
+        tube([[x-s*.18,3.55,.95],[x-s*.10,5.12,.72],[x,6.62,.58]],.045,towerColor);
+      }
+    }
   }
   for(const z of [-.95,.95]){
     const towerTop=towerHeight+2.55;
@@ -477,7 +492,7 @@ function buildBridgeModel(bridge) {
     const vasePositions=[[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
     data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
   } else if(id==='golden-gate'){
-    suspensionBridge('#c64e35',red,30,6.6,9.6,false,'#c64e35');
+    suspensionBridge('#c64e35',red,30,6.6,9.6,false,'#c64e35',true);
     // Art-Deco cross-bracing and iconic orange towers.
     for(const x of [-9.6,9.6]){
       for(const z of [-.96,.96]) box(.22,6.6,.22,red,[x,5.45,z]);
@@ -771,26 +786,25 @@ function buildBridgeModel(bridge) {
       box(1.0,.22,2.2,steel,[x,10.2,0]);
     }
   } else if(id==='forth'){
-    // Drei massive Doppelausleger-Türme auf jeweils vier Granitpfeilern.
+    // Three double-cantilever towers standing on massive granite foundations.
     deck(20,3.2,2.2,red);
     const towerXs=[-6.2,0,6.2];
     for(const x of towerXs){
       for(const dx of [-.48,.48]) for(const z of [-1.05,1.05]){
         box(.82,2.35,.82,darkStone,[x+dx,1.18,z]);
         box(.9,.18,.9,paleStone,[x+dx,2.42,z]);
-        tube([[x+dx,2.55,z],[x+dx,10.0,z]],.19,red);
+        tube([[x+dx,2.55,z],[x+dx*.78,10.0,z*.82]],.19,red);
       }
       for(const z of [-1.05,1.05]){
-        tube([[x-.48,3.1,z],[x+.48,9.8,z]],.105,red);
-        tube([[x+.48,3.1,z],[x-.48,9.8,z]],.105,red);
-        box(1.2,.3,.22,red,[x,10.0,z]);
+        tube([[x-.38,3.0,z],[x+.38,9.8,z]],.105,red);
+        tube([[x+.38,3.0,z],[x-.38,9.8,z]],.105,red);
+        box(1.15,.28,.22,red,[x,10.0,z]);
         for(const side of [-1,1]){
           const tip=x+side*2.45;
           tube([[x,9.65,z],[tip,4.15,z]],.17,red);
           tube([[x,3.05,z],[tip,2.85,z]],.13,red);
           for(let k=0;k<6;k++){
-            const t0=k/6,t1=(k+1)/6;
-            const xa=x+side*2.45*t0, xb=x+side*2.45*t1;
+            const t0=k/6,t1=(k+1)/6, xa=x+side*2.45*t0, xb=x+side*2.45*t1;
             const topA=9.65-(9.65-4.15)*t0, topB=9.65-(9.65-4.15)*t1;
             const botA=3.05-.20*t0, botB=3.05-.20*t1;
             tube([[xa,topA,z],[xb,topB,z]],.085,red);
@@ -802,17 +816,41 @@ function buildBridgeModel(bridge) {
       }
       box(1.35,.3,2.9,red,[x,10.18,0]);
     }
+    // Deep lattice side girders below the railway deck: continuous upper/lower chords,
+    // verticals and alternating diagonals form the characteristic dense steel web.
+    const trussTop=1.88,trussBottom=-1.28,trussZ=1.58;
+    for(const z of [-trussZ,trussZ]){
+      tube([[-10,trussTop,z],[10,trussTop,z]],.16,red);
+      tube([[-10,trussBottom,z],[10,trussBottom,z]],.16,red);
+      for(let k=0;k<20;k++){
+        const x=-10+k,nx=x+1;
+        tube([[x,trussBottom,z],[x,trussTop,z]],.09,red);
+        tube([[x,trussBottom,z],[nx,trussTop,z]],.105,red);
+        tube([[x,trussTop,z],[nx,trussBottom,z]],.105,red);
+      }
+    }
+    // Cross-girders and diagonal cross-bracing connect both deep side trusses underneath.
+    for(let k=0;k<=20;k+=2){
+      const x=-10+k;
+      tube([[x,trussBottom,-trussZ],[x,trussBottom,trussZ]],.10,red);
+      tube([[x,trussTop,-trussZ],[x,trussTop,trussZ]],.085,red);
+      tube([[x,trussBottom,-trussZ],[x,trussTop,trussZ]],.07,red);
+      tube([[x,trussBottom,trussZ],[x,trussTop,-trussZ]],.07,red);
+    }
+    // Suspended spans between cantilever arms are lattice trusses as well.
     for(const left of [-3.75,2.45]){
       const right=left+1.3;
       for(const z of [-1.05,1.05]){
         tube([[left,3.05,z],[right,3.05,z]],.10,red);
         tube([[left,3.85,z],[right,3.85,z]],.10,red);
-        tube([[left,3.05,z],[right,3.85,z]],.08,red);
-        tube([[left,3.85,z],[right,3.05,z]],.08,red);
+        for(let k=0;k<5;k++){
+          const x=left+k*.26,nx=x+.26;
+          tube([[x,3.05,z],[nx,3.85,z]],.075,red);
+          tube([[x,3.85,z],[nx,3.05,z]],.075,red);
+        }
       }
     }
     railings(20,1.5,2.95,red);
-  }
 
   // Additional silhouette and structural details for the bridges that still
   // needed a stronger visual identity (Tower Bridge, Golden Gate and Rialto
@@ -1351,7 +1389,7 @@ function speakQuiz(text){
  const synth=window.speechSynthesis;
  synth.cancel();synth.resume();
  const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang='de-DE';utterance.rate=0.88;utterance.pitch=1;
+ utterance.lang='de-DE';utterance.rate=0.96;utterance.pitch=1;
  const voice=germanVoice();if(voice)utterance.voice=voice;
  synth.speak(utterance);
 }
@@ -1445,11 +1483,12 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'&&autoplayActiv
 function germanVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
-  const germanDE = voices.filter(v => /^de-DE$/i.test(v.lang));
-  return germanDE.find(v => /siri|premium|enhanced|natural|neural/i.test(v.name))
-    || germanDE.find(v => v.localService)
-    || germanDE[0]
-    || null;
+  const german = voices.filter(v => /^de(?:-|$)/i.test(v.lang));
+  return german.find(v => /siri|premium|enhanced|natural|neural/i.test(v.name))
+    || german.find(v => /anna|petra|markus|helena/i.test(v.name))
+    || german.find(v => /^de-DE$/i.test(v.lang) && !v.localService)
+    || german.find(v => /^de-DE$/i.test(v.lang))
+    || german[0] || null;
 }
 function speakItem(item) {
   if (!('speechSynthesis' in window)) return Promise.resolve();
@@ -1460,7 +1499,7 @@ function speakItem(item) {
   const text = String(rawText).replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|quot|#39);/g,' ').replace(/\\s+/g,' ').trim();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'de-DE';
-  utterance.rate = 0.88;
+  utterance.rate = 0.96;
   utterance.pitch = 1.0;
   const voice = germanVoice();
   if (voice) utterance.voice = voice;
