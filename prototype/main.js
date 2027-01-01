@@ -54,8 +54,8 @@ function addMesh(geometry, material, position, parent = activeBridgeGroup, name 
   parent.add(mesh);
   return mesh;
 }
-function box(w,h,d,mat,pos,parent=scene){return addMesh(new THREE.BoxGeometry(w,h,d),mat,pos,parent);}
-function cylinder(rt,rb,h,mat,pos,parent=scene,segments=16){return addMesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat,pos,parent);}
+function box(w,h,d,mat,pos,parent=activeBridgeGroup){return addMesh(new THREE.BoxGeometry(w,h,d),mat,pos,parent);}
+function cylinder(rt,rb,h,mat,pos,parent=activeBridgeGroup,segments=16){return addMesh(new THREE.CylinderGeometry(rt,rb,h,segments),mat,pos,parent);}
 
 // Shared river environment. Individual bridges are rebuilt inside activeBridgeGroup.
 const water = addMesh(new THREE.PlaneGeometry(100, 100), waterMat, [0, -0.65, 0], scene);
