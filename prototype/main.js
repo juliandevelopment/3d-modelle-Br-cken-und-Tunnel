@@ -600,14 +600,14 @@ function buildBridgeModel(bridge) {
     // 24 kleine Ladenmodule: zwölf auf jeder Seite der zentralen Passage.
     for(const x of [-7.2,-6,-4.8,-3.6,-2.4,-1.2,1.2,2.4,3.6,4.8,6,7.2]){
       const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
-      for(const z of [-1.0,1.0]){
-        box(1.02,1.28,.88,archMat,[x,y+1.39,z]);
-        box(1.08,.12,.95,paleStone,[x,y+2.06,z]);
-        box(1.12,.14,.98,darkStone,[x,y+2.05,z]);
+      for(const z of [-1.32,1.32]){
+        box(1.02,1.28,.72,archMat,[x,y+1.39,z]);
+        box(1.08,.12,.78,paleStone,[x,y+2.06,z]);
+        box(1.12,.14,.80,darkStone,[x,y+2.05,z]);
         const roof=new THREE.Mesh(new THREE.ConeGeometry(.48,.48,4),darkStone);
         roof.position.set(x,y+2.35,z); roof.rotation.y=Math.PI/4; activeBridgeGroup.add(roof);
-        box(.36,.58,.045,steel,[x,y+1.38,z+(z<0?-.46:.46)]);
-        for(const wx of [-.32,.32]) box(.055,.54,.055,darkStone,[x+wx,y+1.42,z+(z<0?-.48:.48)]);
+        box(.36,.58,.045,steel,[x,y+1.38,z+(z<0?.38:-.38)]);
+        for(const wx of [-.32,.32]) box(.055,.54,.055,darkStone,[x+wx,y+1.42,z+(z<0?.40:-.40)]);
       }
     }
   } else if(id==='stari-most' || id==='ponte-vecchio' || id==='charles'){
