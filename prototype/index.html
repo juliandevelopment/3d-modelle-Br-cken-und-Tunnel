@@ -34,7 +34,19 @@
     .footer{margin-top:auto;padding-top:24px;color:#81919a;font-size:11px;line-height:1.5}
     #reset{position:absolute;right:20px;top:20px;border:1px solid #ffffff35;background:#101923bb;color:#f2eee6;border-radius:999px;padding:9px 13px;font:500 12px 'DM Sans';cursor:pointer;backdrop-filter:blur(8px)}
     #loading{position:absolute;inset:0;display:grid;place-items:center;color:#e8dfce;font-size:13px;background:#101923}
-    @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 245px}aside{border-left:0;border-top:1px solid var(--line);padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}aside .intro{grid-column:1/-1}#detail-title{font-size:20px;margin:6px 0}#detail-type{margin-bottom:6px}#detail-description{font-size:12px;line-height:1.4}#detail-source{margin-top:7px}.divider,.list-title,.footer{display:none}#object-list{grid-column:1/-1;display:flex;overflow-x:auto;padding-bottom:3px}.object-button{width:auto;white-space:nowrap}header{top:14px;left:16px}.hint{left:14px;bottom:12px;font-size:10px}#reset{top:14px;right:14px}}
+    @media(max-width:760px){
+body{overflow:hidden}#app{height:100svh;height:100dvh;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(190px,34dvh)}
+#viewport{min-height:0;height:100%;overflow:hidden}
+aside{min-height:0;max-height:40dvh;overflow-y:auto;overscroll-behavior:contain;border-left:0;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:0}
+aside .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}.side-label{grid-column:1/-1}
+#detail-title{font-size:19px;margin:4px 0}#detail-type{margin:4px 0;font-size:10px}#detail-description{font-size:12px;line-height:1.4;grid-column:1/-1;margin-top:3px}#detail-source{font-size:11px;margin-top:6px;grid-column:1/-1}
+.divider{display:block;margin:10px 0 7px}.list-title{display:block;font-size:11px;margin:0 0 7px}
+#object-list{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;padding:0 0 5px;scrollbar-width:thin}
+.object-button{flex:0 0 auto;width:auto;min-height:40px;padding:9px 11px;white-space:nowrap}.footer{display:none}
+header{top:max(10px,env(safe-area-inset-top));left:13px}.eyebrow{font-size:9px}h1{font-size:clamp(21px,6vw,29px);margin:3px 0}.subtitle{font-size:10px}
+.hint{left:10px;bottom:10px;font-size:9px;padding:7px 9px;max-width:calc(100% - 90px)}#reset{top:max(10px,env(safe-area-inset-top));right:10px;padding:8px 10px;font-size:10px}}
+@media(max-width:760px) and (max-height:650px){#app{grid-template-rows:minmax(0,1fr) minmax(155px,36dvh)}aside{padding-top:8px}#detail-description{display:none}#detail-source{margin-top:3px}}
+@media(orientation:landscape) and (max-height:600px){#app{height:100svh;height:100dvh;grid-template-columns:minmax(0,1fr) minmax(230px,34vw);grid-template-rows:1fr}aside{max-height:none;overflow-y:auto;border-left:1px solid var(--line);border-top:0;padding:12px}aside .intro{display:block}#detail-description{display:block}.divider,.list-title,.footer{display:block}#object-list{display:grid;overflow:visible}.object-button{width:100%;white-space:normal}header{top:10px;left:14px}.hint{bottom:8px}}
   </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
