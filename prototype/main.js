@@ -127,7 +127,7 @@ function createFallbackItems(){
 }
 let data;
 try {
-  const response = await fetch('../app/src/main/assets/data/sculptures.json');
+  const response = await fetch('./data/sculptures.json');
   if (!response.ok) throw new Error('Daten nicht erreichbar');
   data = await response.json();
 } catch (error) {
