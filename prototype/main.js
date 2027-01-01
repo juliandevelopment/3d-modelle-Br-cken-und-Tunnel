@@ -183,7 +183,16 @@ function buildScenery(id) {
   const green1='#9eae8b', green2='#7f9879', green3='#b5bd91';
   const warmStone='#c5b69a', pale='#d9cfbb', roof='#8a7770';
   // A low horizon keeps the bridge dominant while giving each place a recognisable setting.
-  if(id==='golden-gate'){
+  if(id==='golden-hand'){
+    // Hochlandkulisse der Bà-Nà-Hills: bewaldete Hänge und Wolken.
+    sceneryHill(-13,2.4,-10,9,6,6,'#789477');
+    sceneryHill(13,2.8,-11,9,6.8,6,'#6f8d72');
+    sceneryHill(-18,5,-17,8,7,5,'#9aa98b');
+    sceneryHill(18,5,-17,8,7,5,'#a5b194');
+    sceneryHill(0,7,-20,11,4,4,'#d7d9d2');
+    sceneryHill(-9,8,-22,5,2.2,2.5,'#e5e3d9');
+    sceneryHill(10,8.5,-23,6,2.5,2.8,'#e5e3d9');
+  } else if(id==='golden-gate'){
     sceneryMesh(new THREE.PlaneGeometry(44,20),water,[0,-.52,-7.5],[-Math.PI/2,0,0]);
     sceneryHill(-13,1.3,-9,7,3.8,5,green2); sceneryHill(-10,1.0,-13,6,3.0,4,green1);
     sceneryHill(13,1.4,-9,7,4.2,5,green2); sceneryHill(10,1.0,-13,6,3.0,4,green1);
@@ -220,7 +229,68 @@ function buildScenery(id) {
       if(i%3===0) sceneryBox(.25,h+.6,.3,warmStone,[x,h/2+.15,-11]);
     }
     if(id==='charles'){ for(let i=0;i<4;i++) sceneryMesh(new THREE.ConeGeometry(.35,2.4,5),new THREE.MeshStandardMaterial({color:'#777c7d'}),[-9+i*6,2,-11]); }
-    if(id==='puppenbruecke'){sceneryHill(-14,.4,-11,6,2.2,4,green1);sceneryHill(14,.4,-11,6,2.2,4,green1);}
+    if(id==='golden-hand'){
+    // Cầu Vàng: goldener, leicht gebogener Fußweg, gehalten von zwei riesigen Händen.
+    const goldWalk=new THREE.MeshStandardMaterial({color:'#d5a928',metalness:.28,roughness:.48});
+    const goldRail=new THREE.MeshStandardMaterial({color:'#c69b28',metalness:.32,roughness:.5});
+    const handStone=new THREE.MeshStandardMaterial({color:'#a69c82',roughness:.98});
+    const handShadow=new THREE.MeshStandardMaterial({color:'#817b6b',roughness:1});
+    const span=13.2, segments=32;
+    for(let i=0;i<segments;i++){
+      const x=-span/2+(i+.5)*span/segments;
+      const z=.42*Math.sin((x/span)*Math.PI*2);
+      const yaw=-Math.atan((.42*2*Math.PI/span)*Math.cos((x/span)*Math.PI*2));
+      const plank=box(span/segments+.025,.22,2.65,goldWalk,[x,2.95,z]);
+      plank.rotation.y=yaw;
+    }
+    for(const side of [-1,1]){
+      const points=[];
+      for(let i=0;i<=32;i++){
+        const x=-span/2+i*span/32;
+        const z=.42*Math.sin((x/span)*Math.PI*2)+side*1.22;
+        points.push([x,3.55,z]);
+      }
+      tube(points,.055,goldRail);
+      for(let i=0;i<=32;i+=2){
+        const x=-span/2+i*span/32;
+        const z=.42*Math.sin((x/span)*Math.PI*2)+side*1.22;
+        tube([[x,3.02,z],[x,3.55,z]],.025,goldRail);
+      }
+    }
+    // Zwei monumentale, verwitterte Hände: Handflächen, Handgelenke und fünf Finger.
+    for(const side of [-1,1]){
+      const x=side*3.65, z=side*.12;
+      const wrist=cylinder(.58,.82,2.05,handStone,[x,.9,z],activeBridgeGroup,20);
+      wrist.rotation.z=side*.08;
+      const palm=addMesh(new THREE.SphereGeometry(1,24,18),handStone,[x,2.0,z]);
+      palm.scale.set(.92,.62,.48);
+      const palmCrease=addMesh(new THREE.SphereGeometry(1,16,12),handShadow,[x,2.04,z+.405]);
+      palmCrease.scale.set(.58,.045,.025);
+      // Finger greifen unter den Brückenrand; die leicht gespreizte Anordnung bleibt klar lesbar.
+      for(let f=0;f<4;f++){
+        const spread=(f-1.5)*.34;
+        const fingerX=x+spread;
+        const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.88,5,10),handStone);
+        finger.position.set(fingerX,2.38,z+side*.22);
+        finger.rotation.z=side*.16+(f-1.5)*.035;
+        activeBridgeGroup.add(finger);
+        const tip=addMesh(new THREE.SphereGeometry(.17,12,10),handStone,[fingerX+side*.10,2.82,z+side*.22]);
+        tip.scale.set(1,.82,1);
+      }
+      const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.18,.78,5,10),handStone);
+      thumb.position.set(x-side*.78,2.23,z+.18);
+      thumb.rotation.z=side*.95;
+      activeBridgeGroup.add(thumb);
+      addMesh(new THREE.SphereGeometry(.18,12,10),handStone,[x-side*1.02,2.56,z+.18]);
+      // Dunklere Fugen geben der steinernen Oberfläche Struktur.
+      for(let n=0;n<3;n++) tube([[x-.48,1.9+n*.12,z+.42],[x+.42,1.88+n*.12,z+.42]],.018,handShadow);
+    }
+    // Dezente goldene Anschlussplattformen an beiden Enden.
+    for(const x of [-7.05,7.05]){
+      box(1.0,.3,3.1,goldWalk,[x,2.9,0]);
+      for(const side of [-1,1]) cylinder(.10,.10,.55,goldRail,[x,3.3,side*1.3],activeBridgeGroup,10);
+    }
+  } else if(id==='puppenbruecke'){sceneryHill(-14,.4,-11,6,2.2,4,green1);sceneryHill(14,.4,-11,6,2.2,4,green1);}
   } else if(id==='millau'){
     sceneryHill(-13,2,-10,8,5,5,'#899d79'); sceneryHill(13,2,-10,8,5,5,'#7c9272');
     sceneryHill(-17,4,-15,7,6,5,'#a4ae89'); sceneryHill(17,4,-15,7,6,5,'#a4ae89');
@@ -342,13 +412,13 @@ function addScaleChild(bridgeId) {
   // Figurenmaßstab aus der tatsächlichen Brückenbreite und der Modell-Fahrbahnbreite:
   // So ist eine 1,20-m-Figur auf breiten Großbrücken deutlich kleiner als auf schmalen Steinbrücken.
   const modelDeckWidth={
-    puppenbruecke:3.25,wallbruecke:3.15,marienbruecke:3.2,'golden-gate':2.7,brooklyn:2.7,'tower-bridge':3.34,
+    'golden-hand':3.0,puppenbruecke:3.25,wallbruecke:3.15,marienbruecke:3.2,'golden-gate':2.7,brooklyn:2.7,'tower-bridge':3.34,
     sydney:3.2,rialto:3.65,'ponte-vecchio':3.2,millau:3.2,akashi:2.7,
     forth:3.2,charles:3.2,'stari-most':3.2
   }[bridgeId] ?? 3.2;
-  const scale=bridgeId==='marienbruecke' ? 0.19 : bridgeId==='wallbruecke' ? 0.22 : modelDeckWidth/(bridgeDimensions[bridgeId]?.width || 20);
+  const scale=bridgeId==='golden-hand' ? 0.30 : bridgeId==='marienbruecke' ? 0.19 : bridgeId==='wallbruecke' ? 0.22 : modelDeckWidth/(bridgeDimensions[bridgeId]?.width || 20);
   const deckTop={
-    puppenbruecke:2.66,wallbruecke:2.75,marienbruecke:3.34,'golden-gate':2.56,brooklyn:2.56,
+    'golden-hand':2.98,puppenbruecke:2.66,wallbruecke:2.75,marienbruecke:3.34,'golden-gate':2.56,brooklyn:2.56,
     'tower-bridge':2.54,sydney:2.56,rialto:3.93,
     'ponte-vecchio':2.76,millau:3.61,akashi:2.56,
     forth:2.61,charles:2.76,'stari-most':3.16
@@ -1345,6 +1415,7 @@ try {
   data = createFallbackItems();
 }
 const bridgeCatalog = [
+  {id:'golden-hand',name:'Goldene Brücke (Cầu Vàng)',place:'Bà-Nà-Hills bei Đà Nẵng, Vietnam',year:'2018',kind:'Geschwungene Fußgängerbrücke mit zwei skulpturalen Händen',description:'Die rund 150 Meter lange Goldene Brücke liegt im Bà-Nà-Hills-Resort nahe Đà Nẵng. Der goldfarbene Fußweg ist leicht geschwungen und wird von zwei riesigen, verwittert wirkenden Händen scheinbar aus dem Berghang gehoben. Die Konstruktion besteht aus einem Stahlgerüst mit Fiberglasverkleidung und verbindet die Seilbahnstation mit den Gartenanlagen.',wiki:'Goldene Brücke (Vietnam)',wikiLang:'de',source:'https://de.wikipedia.org/wiki/Goldene_Br%C3%BCcke_(Vietnam)'},
   {id:'puppenbruecke',name:'Puppenbrücke',place:'Lübeck, Deutschland',year:'1774–1776',kind:'Historische Steinbrücke',description:'Die Lübecker Puppenbrücke ist für ihre barocken Figuren und Schmuckvasen bekannt. Die Originalskulpturen befinden sich heute im St.-Annen-Museum; auf der Brücke stehen Nachbildungen.',wiki:'Puppenbrücke',wikiLang:'de',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke'},
   {id:'wallbruecke',name:'Wallbrücke',place:'Lübeck, Deutschland',year:'1850',kind:'Einfeld-Gewölbebrücke mit seitlicher Balkenverbreiterung',description:'Die Lübecker Wallbrücke wurde 1850 errichtet. Der städtische Brückenbericht beschreibt sie als einfeldrige Gewölbebrücke mit einer Aufbetonschicht im Verbund. Seitlich wurde das historische Bauwerk mit Balkenträgern verbreitert. Der Brückenbericht dokumentiert Schäden am Mauerwerk und an der Gründung sowie die vorgesehene Grundinstandsetzung beziehungsweise einen Ersatzneubau.',wiki:'Wallbrücke (Lübeck)',wikiLang:'de',source:'https://www.luebeck.de/de/rathaus/politik/pil/bi/wicket/resource/org.apache.wicket.Application/doc1517499.pdf'},
   {id:'marienbruecke',name:'Marienbrücke',place:'Lübeck, Deutschland',year:'1919 (heutige Konstruktion 1933)',kind:'Neunfeldrige Stahlbeton-Plattenbalkenbrücke',description:'Die Marienbrücke verbindet St. Lorenz mit der Lübecker Altstadt. Sie überquert die Gleise der nördlichen Bahnhofszufahrt und den Stadtgraben. Die heutige Konstruktion stammt aus dem Jahr 1933; die Brücke wurde 1919 erstmals als Verbindung gebaut. Unter dem Bauwerk sind bei niedrigem Wasserstand kunstvoll gehauene steinerne Köpfe zu sehen.',wiki:'Marienbrücke (Lübeck)',wikiLang:'de',source:'https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/marienbruecke'},
@@ -1361,6 +1432,7 @@ const bridgeCatalog = [
   {id:'stari-most',name:'Stari Most',place:'Mostar, Bosnien und Herzegowina',year:'1566 / 2004 wiederaufgebaut',kind:'Steinerne Bogenbrücke',description:'Die berühmte einbogige Brücke über die Neretva wurde im 16. Jahrhundert errichtet, im Krieg zerstört und originalgetreu wiederaufgebaut.',wiki:'Stari Most',wikiLang:'en',source:'https://whc.unesco.org/en/list/946/'}
 ];
 const bridgeDimensions = {
+  'golden-hand':{length:150,width:8,height:25},
   puppenbruecke:{length:28,width:12,height:4},
   wallbruecke:{length:28,width:14,height:3.7},
   marienbruecke:{length:175,width:17.5,height:9.7},
@@ -1434,6 +1506,7 @@ const listSection=list.parentElement;
 const listDivider=listSection.previousElementSibling;
 
 const bridgePrinciples = {
+  'golden-hand':'Die Goldene Brücke ist eine Fußgängerbrücke mit einem goldfarbenen, leicht geschwungenen Stahl-/Fiberglas-Deck. Zwei monumentale skulpturale Hände wirken, als würden sie den Steg aus dem Berghang emporheben. Die Lasten des Stegs werden tatsächlich von seiner Tragkonstruktion und den Anschlüssen getragen; die Hände sind vor allem das ikonische Gestaltungselement.',
   'puppenbruecke':'Die Puppenbrücke ist eine gemauerte Steinbogenbrücke mit einem flachen Hauptbogen. Das Mauerwerk leitet die Last überwiegend als Druck entlang des Bogens zu den massiven Widerlagern an den Ufern.',
   'wallbruecke':'Die Wallbrücke ist eine einfeldrige Gewölbebrücke. Das Mauerwerksgewölbe trägt die Fahrbahn überwiegend durch Druckkräfte und leitet sie zu den Widerlagern an den Ufern. Die Aufbetonschicht liegt im Verbund auf dem historischen Gewölbe; seitliche Balkenträger verbreitern das Bauwerk.',
   'marienbruecke':'Die Marienbrücke ist eine mehrfeldrige Stahlbeton-Plattenbalkenbrücke. Die Fahrbahnplatte und ihre Längsstege leiten die Verkehrslasten auf mehrere Pfeiler und Widerlager; Gerbergelenke ermöglichen die gelenkige Verbindung einzelner Trägerabschnitte.',
@@ -1451,6 +1524,7 @@ const bridgePrinciples = {
 };
 
 const bridgeHighlights = {
+  'golden-hand':'Besonders sind die zwei riesigen, verwittert wirkenden Steinhände, die den goldenen Fußweg scheinbar tragen.',
   'puppenbruecke':'Besonders sind die barocken Figuren und Schmuckvasen, die der Brücke ihren Namen geben.',
   'wallbruecke':'Besonders ist der einzelne historische Gewölbebogen von 1850, der später seitlich durch Balkenträger verbreitert wurde.',
   'marienbruecke':'Besonders sind die lange, flache Betonbrücke über Bahngleise und Stadtgraben sowie die steinernen Köpfe unter dem Bauwerk.',
@@ -1469,6 +1543,7 @@ const bridgeHighlights = {
 
 
 const quizQuestions = [
+{q:'Was macht die Goldene Brücke in Vietnam so außergewöhnlich?',a:['Zwei riesige skulpturale Hände scheinen den Fußweg zu tragen','Ein beweglicher Mittelteil öffnet sich für Schiffe','Ein hoher Stahlbogen trägt die Fahrbahn','Eine Reihe von Steinbögen überspannt einen Fluss'],correct:0,why:bridgePrinciples['golden-hand']},
 {q:'Welches Grundprinzip trägt die Puppenbrücke?',a:['Ein gemauerter Steinbogen','Eine Hängebrücke mit Hauptkabeln','Eine Schrägseilbrücke mit hohen Pylonen','Eine Stahlbogenbrücke'],correct:0,why:bridgePrinciples['puppenbruecke']},
 {q:'Wie werden die Lasten der Marienbrücke weitergeleitet?',a:['Über Hauptkabel zu hohen Türmen','Über eine Reihe von Betonstützen und Längsstege','Über einen einzigen Steinbogen','Über bewegliche Klappteile'],correct:1,why:bridgePrinciples['marienbruecke']},
 {q:'Was ist das tragende Grundprinzip der Lübecker Wallbrücke?',a:['Ein einzelnes Gewölbe','Zwei Hängekabel','Ein Stahlbogen mit Hängern','Mehrere Klappfelder'],correct:0,why:bridgePrinciples['wallbruecke']},
