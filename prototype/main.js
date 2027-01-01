@@ -593,6 +593,12 @@ function buildBridgeModel(bridge) {
       }
       tube([[-9,1.05,z],[-6,2.8,z],[0,3.65,z],[6,2.8,z],[9,1.05,z]],.12,paleStone);
     }
+    // Covered central portico between the two rows of shops.
+    for(let x=-4.5;x<=4.5;x+=1.5){
+      for(const z of [-.72,.72]) cylinder(.055,.055,1.15,paleStone,[x,3.55,z],activeBridgeGroup,8);
+    }
+    box(9.8,.14,1.85,paleStone,[0,4.18,0]);
+    box(9.8,.12,.12,darkStone,[0,4.28,0]);
     // Distinct shop blocks and pitched roofs along both edges.
     for(const x of [-6.6,-4.5,-2.4,2.4,4.5,6.6]){
       const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
@@ -1212,7 +1218,7 @@ const listSection=list.parentElement;
 const listDivider=listSection.previousElementSibling;
 
 const bridgePrinciples = {
-  'puppenbruecke':'Das Grundprinzip ist eine kurze Balken- beziehungsweise Plattenbrücke: Die Fahrbahn biegt sich unter der Last und leitet die Kräfte über Widerlager und Zwischenstützen in den Boden.',
+  'puppenbruecke':'Die Puppenbrücke ist eine gemauerte Steinbogenbrücke mit einem flachen Hauptbogen. Das Mauerwerk leitet die Last überwiegend als Druck entlang des Bogens zu den massiven Widerlagern an den Ufern.',
   'golden-gate':'Das ist eine Hängebrücke: Das Gewicht der Fahrbahn wird über senkrechte Hänger in die großen, gekrümmten Hauptkabel geleitet. Diese ziehen an den Türmen und werden an den Ufern verankert; die Türme leiten ihre Druckkräfte in die Fundamente.',
   'tower-bridge':'Die Tower Bridge kombiniert eine bewegliche Klappbrücke mit einer festen Hängebrückenkonstruktion: Beim Öffnen drehen sich die beiden Fahrbahnhälften um ihre Lager, während Gegengewichte das Anheben erleichtern.',
   'brooklyn':'Die Brooklyn Bridge ist eine Hängebrücke mit zusätzlichen Schrägseilen: Hauptkabel tragen die Fahrbahn über Hänger, während die steinernen Türme die Kabelkräfte als Druck in die Fundamente ableiten.',
@@ -1243,7 +1249,7 @@ const bridgeHighlights = {
 
 
 const quizQuestions = [
-{q:'Welches Grundprinzip trägt die Puppenbrücke?',a:['Eine kurze Balken- beziehungsweise Plattenbrücke','Eine Hängebrücke mit Hauptkabeln','Eine Schrägseilbrücke mit hohen Pylonen','Eine Stahlbogenbrücke'],correct:0,why:bridgePrinciples['puppenbruecke']},
+{q:'Welches Grundprinzip trägt die Puppenbrücke?',a:['Ein gemauerter Steinbogen','Eine Hängebrücke mit Hauptkabeln','Eine Schrägseilbrücke mit hohen Pylonen','Eine Stahlbogenbrücke'],correct:0,why:bridgePrinciples['puppenbruecke']},
 {q:'Wie wird die Fahrbahn der Golden Gate Bridge getragen?',a:['Durch einen großen Stahlbogen','Durch senkrechte Hänger an gekrümmten Hauptkabeln','Durch dreieckige Fachwerkausleger','Durch massive Steinbögen'],correct:1,why:bridgePrinciples['golden-gate']},
 {q:'Was erleichtert das Anheben der beweglichen Fahrbahnhälften der Tower Bridge?',a:['Schrägseile','Steinerne Gewölbe','Gegengewichte','Ein durchgehender Stahlbogen'],correct:2,why:bridgePrinciples['tower-bridge']},
 {q:'Welche Konstruktion beschreibt die Brooklyn Bridge in der Tour?',a:['Eine reine Balkenbrücke','Eine Hängebrücke mit zusätzlichen Schrägseilen','Eine einbogige Steinbrücke','Eine Klappbrücke mit Gegengewichten'],correct:1,why:bridgePrinciples['brooklyn']},
@@ -1385,7 +1391,7 @@ function speakItem(item) {
       clearTimeout(watchdog);
       resolve();
     };
-    const watchdog = setTimeout(finish, Math.min(45000, Math.max(12000, utterance.text.length * 150)));
+    const watchdog = setTimeout(finish, Math.min(75000, Math.max(18000, utterance.text.length * 220)));
     utterance.onend = finish;
     utterance.onerror = finish;
     synth.speak(utterance);
