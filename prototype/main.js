@@ -359,10 +359,58 @@ function buildBridgeModel(bridge) {
       }
     }
     if(id==='charles'){
-      for(const x of [-7,-4,-1,2,5,8]){
-        const plinth=box(.5,.8,.5,darkStone,[x,3.65,0]);
-        const statue=addMesh(new THREE.SphereGeometry(.22,12,10),paleStone,[x,4.25,0]);
-        cylinder(.12,.2,.55,paleStone,[x,3.85,0]);
+      // A sequence of small Baroque-inspired sculptural groups on both parapets.
+      // The real bridge carries 30 statues/groups; these silhouettes suggest
+      // the rhythm, plinths and multi-figure compositions without claiming
+      // to be exact replicas of each original sculpture.
+      const robeMat=new THREE.MeshStandardMaterial({color:'#d7d0c2',roughness:.94});
+      const shadowStone=new THREE.MeshStandardMaterial({color:'#8b857a',roughness:.96});
+      function addSaintFigure(x,z,scale=1,variant=0){
+        const y=2.94;
+        box(.62*scale,.24*scale,.58*scale,darkStone,[x,y+.12*scale,z]);
+        box(.48*scale,.48*scale,.44*scale,paleStone,[x,y+.48*scale,z]);
+        // Long robe, shoulders and head create a readable human silhouette.
+        cylinder(.20*scale,.34*scale,.88*scale,robeMat,[x,y+1.12*scale,z],activeBridgeGroup,12);
+        cylinder(.23*scale,.17*scale,.22*scale,robeMat,[x,y+1.62*scale,z],activeBridgeGroup,12);
+        addMesh(new THREE.SphereGeometry(.145*scale,12,10),paleStone,[x,y+1.84*scale,z]);
+        // Arms are angled differently to suggest blessing, prayer or a held attribute.
+        const armY=y+1.43*scale;
+        const armOffset=variant%3===0?.34:.27;
+        tube([[x-armOffset*scale,armY,z],[x-(variant%2?.5:.38)*scale,armY+(variant%2?.25:.05)*scale,z]],.065*scale,robeMat);
+        tube([[x+armOffset*scale,armY,z],[x+(variant%3===1?.5:.38)*scale,armY+(variant%3===1?.28:.03)*scale,z]],.065*scale,robeMat);
+        if(variant%4===0){
+          // A slim cross/staff as a distinguishing vertical attribute.
+          cylinder(.035*scale,.035*scale,.82*scale,gold,[x+.38*scale,y+2.0*scale,z],activeBridgeGroup,8);
+          box(.42*scale,.055*scale,.055*scale,gold,[x+.38*scale,y+2.08*scale,z]);
+        }
+        if(variant%4===1){
+          // Halo ring, seen clearly from the oblique orbit.
+          const halo=new THREE.Mesh(new THREE.TorusGeometry(.22*scale,.035*scale,6,20),gold);
+          halo.position.set(x,y+1.92*scale,z);activeBridgeGroup.add(halo);
+        }
+      }
+      const stations=[-8.05,-6.65,-5.25,-3.85,-2.45,-1.05,.35,1.75,3.15,4.55,5.95,7.35];
+      stations.forEach((x,i)=>{
+        for(const side of [-1,1]){
+          const z=side*1.78;
+          const groupSize=(i===2||i===7||i===10)?2:1;
+          const baseX=x-(groupSize-1)*.17;
+          for(let j=0;j<groupSize;j++) addSaintFigure(baseX+j*.34,z+(j%2)*.08,.72+(j%2)*.04,i+j);
+          // A few groups have a small secondary figure at the front of the plinth.
+          if(i===4||i===9){
+            cylinder(.11,.17,.34,shadowStone,[x,3.14,z+side*.24],activeBridgeGroup,10);
+            addMesh(new THREE.SphereGeometry(.09,10,8),paleStone,[x,3.38,z+side*.24]);
+          }
+        }
+      });
+      // Emphasise the famous St John of Nepomuk group with a bronze-toned base,
+      // a larger saint and a small star halo, while keeping it stylised.
+      const nepomukX=.35;
+      box(.78,.28,.7,gold,[nepomukX,3.08,-1.82]);
+      addSaintFigure(nepomukX,-1.82,1.02,4);
+      for(let k=0;k<5;k++){
+        const a=k*Math.PI*2/5;
+        const star=addMesh(new THREE.SphereGeometry(.055,8,6),gold,[nepomukX+Math.cos(a)*.38,4.98,-1.82+Math.sin(a)*.12]);
       }
     }
     if(id==='stari-most')box(18,.12,3.6,white,[0,2.65,0]);
@@ -816,7 +864,7 @@ const bridgeCatalog = [
   {id:'millau',name:'Millau-Viadukt',place:'Millau, Frankreich',year:'2004',kind:'Schrägseilbrücke',description:'Das Millau-Viadukt überspannt das Tarn-Tal mit schlankem Fahrbahnträger, hohen Pylonen und fächerförmig angeordneten Schrägseilen.',source:'https://www.leviaducdemillau.com/en'},
   {id:'akashi',name:'Akashi-Kaikyō-Brücke',place:'Kobe–Awaji, Japan',year:'1998',kind:'Hängebrücke',description:'Die Akashi-Kaikyō-Brücke überspannt die Akashi-Straße und zählt zu den großen Spannweiten der Welt. Ihre hohen Türme und langen Hauptkabel prägen die Silhouette.',source:'https://www.jb-honshi.co.jp/english/bridge/akashi.html'},
   {id:'forth',name:'Forth Bridge',place:'Queensferry, Schottland',year:'1890',kind:'Stahl-Fachwerk-Auslegerbrücke',description:'Die rote Eisenbahnbrücke über den Firth of Forth ist ein Meisterwerk des genieteten Stahlfachwerkbaus und UNESCO-Welterbe.',source:'https://www.theforthbridges.org/forth-bridge/'},
-  {id:'charles',name:'Karlsbrücke',place:'Prag, Tschechien',year:'1402 (Fertigstellung)',kind:'Historische Steinbogenbrücke',description:'Die Karlsbrücke führt über die Moldau und ist berühmt für ihre steinernen Bögen, Türme und die barocken Heiligenfiguren entlang der Brüstung.',source:'https://www.prague.eu/en/object/places/93/charles-bridge-karluv-most'},
+  {id:'charles',name:'Karlsbrücke',place:'Prag, Tschechien',year:'1402 (Fertigstellung)',kind:'Historische Steinbogenbrücke',description:'Die Karlsbrücke führt über die Moldau. Ihre 16 Bögen tragen eine rund 516 Meter lange steinerne Fahrbahn. Berühmt ist sie als Freiluftgalerie mit 30 barocken Statuen und Figurengruppen; viele Originale sind heute durch Kopien ersetzt. Zu den bekanntesten Werken zählen Johannes Nepomuk, die Madonna mit dem heiligen Bernhard und die Vision der heiligen Luitgard.',source:'https://prague.eu/en/objevujte/charles-bridge-karluv-most/'},
   {id:'stari-most',name:'Stari Most',place:'Mostar, Bosnien und Herzegowina',year:'1566 / 2004 wiederaufgebaut',kind:'Steinerne Bogenbrücke',description:'Die berühmte einbogige Brücke über die Neretva wurde im 16. Jahrhundert errichtet, im Krieg zerstört und originalgetreu wiederaufgebaut.',source:'https://whc.unesco.org/en/list/946/'}
 ];
 const bridgeDimensions = {
@@ -855,7 +903,7 @@ const bridgeHighlights = {
   'millau':'Besonders sind die extrem hohen schlanken Pylone und die fächerförmigen Schrägseile über dem Tarn-Tal.',
   'akashi':'Besonders ist ihre außergewöhnlich große Hauptspannweite zwischen den beiden hohen Türmen.',
   'forth':'Besonders ist das gewaltige rote Stahl-Fachwerk mit seinen drei markanten Auslegern.',
-  'charles':'Besonders sind die barocken Heiligenfiguren, die die historische Steinbrücke über die Moldau säumen.',
+  'charles':'Besonders ist die Karlsbrücke als steinerne Freiluftgalerie: 30 barocke Statuen und Figurengruppen säumen die Brüstung. Die bekannteste zeigt den heiligen Johannes Nepomuk; weitere Gruppen stellen unter anderem die Madonna mit dem heiligen Bernhard, die Kreuzigung und die Vision der heiligen Luitgard dar.',
   'stari-most':'Besonders ist der elegante, hohe Steinbogen, der sich ohne Zwischenpfeiler über die Neretva spannt.'
 };
 
@@ -871,7 +919,7 @@ function chooseBridge(id, shouldSpeak=false){
   type.textContent=bridge.kind+' · '+bridge.year;
   const dimensions=bridgeDimensions[bridge.id];
   description.textContent=bridge.description+(dimensions?`\n\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
-  if(shouldSpeak) speakItem({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. ${bridgeHighlights[bridge.id] || bridge.description}`});
+  if(shouldSpeak) playBridgeTour({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. ${bridgeHighlights[bridge.id] || bridge.description}`});
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
   listSection.hidden=!isPuppen;listDivider.hidden=!isPuppen;
@@ -921,8 +969,6 @@ function speakItem(item) {
       clearTimeout(watchdog);
       resolve();
     };
-    // iOS Safari occasionally omits onend; use a generous fallback, not a
-    // short fixed limit that cuts off longer descriptions.
     const watchdog = setTimeout(finish, Math.min(45000, Math.max(12000, utterance.text.length * 150)));
     utterance.onend = finish;
     utterance.onerror = finish;
@@ -930,6 +976,67 @@ function speakItem(item) {
     synth.resume();
   });
 }
+let tourFrame = 0;
+let tourToken = 0;
+function endBridgeTour() {
+  tourToken++;
+  if(tourFrame) cancelAnimationFrame(tourFrame);
+  tourFrame=0;
+  document.body.classList.remove('tour-active');
+  controls.enabled=true;
+  renderer.render(scene,camera);
+}
+async function playBridgeTour(item) {
+  endBridgeTour();
+  const token=++tourToken;
+  const speech=speakItem(item); // Start speech synchronously inside the selection gesture (important on iOS).
+  document.body.classList.add('tour-active');
+  controls.enabled=false;
+  const target=new THREE.Vector3(0,2.65,0);
+  controls.target.copy(target);
+  const offset=camera.position.clone().sub(target);
+  const radius=Math.max(11,Math.sqrt(offset.x*offset.x+offset.z*offset.z));
+  const startAngle=Math.atan2(offset.z,offset.x);
+  const duration=Math.max(12000,Math.min(42000,(item.narration||'').length*92));
+  const start=performance.now();
+  let completed=false;
+  const finishSpeech=()=>{completed=true;};
+  speech.then(finishSpeech);
+  function orbit(now){
+    if(token!==tourToken) return;
+    const elapsed=now-start;
+    const progress=Math.min(1,elapsed/duration);
+    const angle=startAngle+progress*Math.PI*2;
+    const y=8.2+Math.sin(progress*Math.PI*2)*.65;
+    camera.position.set(target.x+Math.cos(angle)*radius,y,target.z+Math.sin(angle)*radius);
+    camera.lookAt(target);
+    renderer.render(scene,camera);
+    if(progress<1){
+      tourFrame=requestAnimationFrame(orbit);
+    }else if(!completed){
+      // Keep the clean cinematic view if narration runs longer than the orbit.
+      camera.position.set(target.x+Math.cos(startAngle)*radius,y,target.z+Math.sin(startAngle)*radius);
+      tourFrame=requestAnimationFrame(orbitHold);
+    }else{
+      endBridgeTour();
+    }
+  }
+  function orbitHold(){
+    if(token!==tourToken) return;
+    if(completed){endBridgeTour();return;}
+    renderer.render(scene,camera);
+    tourFrame=requestAnimationFrame(orbitHold);
+  }
+  tourFrame=requestAnimationFrame(orbit);
+  speech.then(()=>{
+    if(token!==tourToken) return;
+    completed=true;
+    // If speech ends before the camera has completed one full revolution,
+    // let the last part finish instead of cutting the 360° movement short.
+    if(performance.now()-start>=duration) endBridgeTour();
+  });
+}
+
 if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => germanVoice();
 function selectItem(item, shouldSpeak = true) {
   selectedId = item.id;
@@ -967,7 +1074,7 @@ document.querySelector('#reset').addEventListener('click',()=>{
   camera.position.set(13,9,15);controls.target.set(0,1.8,0);controls.update();
 });
 
-function stopTour() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+function stopTour() { endBridgeTour(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
 
 function resize(){
   const w=viewport.clientWidth,h=viewport.clientHeight;
