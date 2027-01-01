@@ -118,6 +118,13 @@ function createFigure(item, x, z, index) {
     cylinder(.19,.19,.055,gold,[-.45,4.55,0],group,24);cylinder(.035,.035,.5,darkStone,[-.45,4.25,0],group,8);
     const snake=addMesh(new THREE.TorusGeometry(.13,.035,8,18),gold,[.35,3.92,.12],group);snake.rotation.x=Math.PI/2;
   }
+  if(index===7){ // Trave: river god with spring urn, paddle and reeds
+    const urn=addMesh(new THREE.SphereGeometry(.28,14,10),darkStone,[.42,3.68,0],group);urn.scale.set(1,.8,.85);
+    const paddle=cylinder(.035,.035,1.15,darkStone,[-.48,4.22,0],group,8);paddle.rotation.z=-.12;
+    const blade=addMesh(new THREE.SphereGeometry(.14,10,8),paleStone,[-.55,4.82,0],group);blade.scale.set(.55,1.6,.35);
+    const shell=addMesh(new THREE.SphereGeometry(.18,12,8),darkStone,[0,4.98,0],group);shell.scale.set(1,.55,.8);
+    const reed=cylinder(.018,.018,.8,new THREE.MeshStandardMaterial({color:'#788b69'}),[.48,4.15,.12],group,6);reed.rotation.z=-.22;
+  }
   const crown = cylinder(0.18,0.2,0.14, index===0 ? new THREE.MeshStandardMaterial({color:'#b99a5c',metalness:.55,roughness:.4}) : paleStone,[0,4.92,0],group);
   const armL = addMesh(new THREE.CapsuleGeometry(0.075,0.48,4,8),paleStone,[-0.34,4.22,0],group); armL.rotation.z=-0.42;
   const armR = addMesh(new THREE.CapsuleGeometry(0.075,0.48,4,8),paleStone,[0.34,4.22,0],group); armR.rotation.z=0.42;
