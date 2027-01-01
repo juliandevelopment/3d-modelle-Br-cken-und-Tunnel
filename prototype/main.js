@@ -346,8 +346,8 @@ function addScaleChild(bridgeId) {
   const woman = new THREE.Group();
   const paleSkin = new THREE.MeshStandardMaterial({color:'#f0d1bd',roughness:.88});
   const blackHair = new THREE.MeshStandardMaterial({color:'#171516',roughness:.96});
-  const fur = new THREE.MeshStandardMaterial({color:'#594235',roughness:1});
-  const furLight = new THREE.MeshStandardMaterial({color:'#765947',roughness:1});
+  const fur = new THREE.MeshStandardMaterial({color:'#70452f',roughness:1});
+  const furLight = new THREE.MeshStandardMaterial({color:'#986b4a',roughness:1});
   const coatDark = new THREE.MeshStandardMaterial({color:'#342a27',roughness:.95});
   const leggings = new THREE.MeshStandardMaterial({color:'#292a30',roughness:.92});
   const boots = new THREE.MeshStandardMaterial({color:'#241e1c',roughness:.9});
