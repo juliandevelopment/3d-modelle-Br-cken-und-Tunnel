@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "note": "Die Positionen sind absichtlich noch nicht festgelegt. Reihenfolge und Objekt-IDs müssen anhand aktueller Referenzfotos überprüft werden.",
+  "figures": [
+    {
+      "id": "statue_freiheit",
+      "name": "Freiheit",
+      "type": "allegory",
+      "description": "Weibliche Allegorie mit Krone und einer Katze zu ihren Füßen. Die Katze gehört zu den charakteristischen Attributen der Darstellung.",
+      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-freiheit/"
+    },
+    {
+      "id": "statue_merkur",
+      "name": "Merkur",
+      "type": "deity",
+      "description": "Der römische Gott des Handels. Er wird mit Flügelhut und Flügelschuhen sowie einem Geldsack und einem Warenballen dargestellt.",
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+    },
+    {
+      "id": "statue_frieden",
+      "name": "Frieden",
+      "type": "allegory",
+      "description": "Allegorie des Friedens. Zum ursprünglichen Bildprogramm gehörten ein Ölzweig und eine Garbe; der Ölzweig ist an der heutigen Kopie nicht mehr erhalten.",
+      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-frieden/"
+    },
+    {
+      "id": "statue_neptun",
+      "name": "Neptun",
+      "type": "deity",
+      "description": "Der römische Meeresgott, in Lübecks offizieller Beschreibung als Flussgott Neptun bezeichnet.",
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+    },
+    {
+      "id": "statue_eintracht",
+      "name": "Eintracht",
+      "type": "allegory",
+      "description": "Allegorie des Zusammenhalts. Das Rutenbündel (Fasces) steht sinnbildlich für Stärke durch Gemeinschaft.",
+      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-eintracht/"
+    },
+    {
+      "id": "statue_buergertugend",
+      "name": "Bürgertugend",
+      "type": "allegory",
+      "description": "Eine wehrhafte, tapfere Bürgerfigur in Rüstung mit Schild, die an einen römischen Soldaten erinnert.",
+      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-buergertugend/"
+    },
+    {
+      "id": "statue_klugheit",
+      "name": "Klugheit (Vorsicht)",
+      "type": "allegory",
+      "description": "Allegorie der Klugheit bzw. Vorsicht. Spiegel und Schlange sind Symbole für Achtsamkeit und Wachsamkeit.",
+      "source": "https://sh-kunst.de/dietrich-juergen-boy-brueckenfigur-klugheit/"
+    }
+  ],
+  "vases": [
+    {
+      "id": "vase_ackerbau_viehzucht",
+      "name": "Ackerbau und Viehzucht",
+      "type": "relief_vase",
+      "description": "Allegorische Darstellung von Landwirtschaft und Viehzucht.",
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+    },
+    {
+      "id": "vase_fleiss_sparsamkeit",
+      "name": "Fleiß und Sparsamkeit",
+      "type": "relief_vase",
+      "description": "Allegorische Darstellung von Fleiß und Sparsamkeit.",
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+    },
+    {
+      "id": "vase_wissenschaft_kuenste",
+      "name": "Wissenschaft und Künste",
+      "type": "relief_vase",
+      "description": "Allegorische Darstellung von Wissenschaft und Künsten.",
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+    },
+    {
+      "id": "vase_vaterlandsliebe",
+      "name": "Vaterlandsliebe und Patriotismus",
+      "type": "relief_vase",
+      "description": "Allegorische Darstellung von Vaterlandsliebe und Patriotismus.",
+      "source": "https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke"
+    }
+  ]
+}
