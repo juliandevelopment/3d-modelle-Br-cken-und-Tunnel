@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <title>Puppenbrücke – 3D-Prototyp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#101923;--panel:#17232e;--line:#31414e;--muted:#a8b5bd;--gold:#d8b77a;--text:#f2eee6}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden}
+    #app{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+    #viewport{position:relative;min-width:0;background:radial-gradient(ellipse at 50% 40%,#314451 0%,#182631 55%,#101923 100%)}
+    canvas{display:block;width:100%;height:100%;touch-action:none}
+    header{position:absolute;top:24px;left:28px;pointer-events:none}
+    .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+    h1{font:700 clamp(25px,3vw,39px) 'Playfair Display',serif;margin:7px 0 5px}
+    .subtitle{color:#c1cbd0;font-size:13px}
+    .hint{position:absolute;left:28px;bottom:22px;color:#c5d0d5;font-size:12px;background:#101923bb;border:1px solid #ffffff20;border-radius:999px;padding:9px 13px;backdrop-filter:blur(8px)}
+    aside{background:var(--panel);border-left:1px solid var(--line);padding:26px 23px;overflow:auto;display:flex;flex-direction:column}
+    .side-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
+    #detail-title{font:600 26px 'Playfair Display',serif;margin:12px 0}
+    #detail-type{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:15px}
+    #detail-description{font-size:14px;line-height:1.65;color:#d0d8dc}
+    #detail-source{color:var(--gold);font-size:12px;margin-top:18px;text-decoration:none}
+    .divider{height:1px;background:var(--line);margin:23px 0}
+    .list-title{font-size:12px;color:var(--muted);margin:0 0 12px}
+    #object-list{display:grid;gap:7px}
+    .object-button{width:100%;text-align:left;background:#202e39;border:1px solid transparent;color:#e8e9e5;padding:10px 12px;border-radius:8px;font:500 13px 'DM Sans';cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .object-button:hover,.object-button.active{border-color:var(--gold);background:#2b3942}
+    .object-button span:last-child{color:var(--gold);font-size:11px}
+    .footer{margin-top:auto;padding-top:24px;color:#81919a;font-size:11px;line-height:1.5}
+    #reset{position:absolute;right:20px;top:20px;border:1px solid #ffffff35;background:#101923bb;color:#f2eee6;border-radius:999px;padding:9px 13px;font:500 12px 'DM Sans';cursor:pointer;backdrop-filter:blur(8px)}
+    #loading{position:absolute;inset:0;display:grid;place-items:center;color:#e8dfce;font-size:13px;background:#101923}
+    @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 245px}aside{border-left:0;border-top:1px solid var(--line);padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}aside .intro{grid-column:1/-1}#detail-title{font-size:20px;margin:6px 0}#detail-type{margin-bottom:6px}#detail-description{font-size:12px;line-height:1.4}#detail-source{margin-top:7px}.divider,.list-title,.footer{display:none}#object-list{grid-column:1/-1;display:flex;overflow-x:auto;padding-bottom:3px}.object-button{width:auto;white-space:nowrap}header{top:14px;left:16px}.hint{left:14px;bottom:12px;font-size:10px}#reset{top:14px;right:14px}}
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+<div id="app">
+  <main id="viewport">
+    <div id="loading">3D-Szene wird geladen …</div>
+    <header><div class="eyebrow">Lübeck · Denkmal digital</div><h1>Die Puppenbrücke</h1><div class="subtitle">Interaktiver 3D-Prototyp · Modellierungsphase 01</div></header>
+    <button id="reset" type="button">Ansicht zurücksetzen ↺</button>
+    <div class="hint">Ziehen: drehen · Mausrad: zoomen · Rechts ziehen: verschieben · Objekt anklicken</div>
+  </main>
+  <aside>
+    <section class="intro">
+      <div class="side-label">Ausgewähltes Objekt</div>
+      <div id="detail-title">Willkommen</div>
+      <div id="detail-type">Puppenbrücke · Lübeck</div>
+      <div id="detail-description">Wähle eine Figur oder Vase im 3D-Modell oder in der Liste aus. Dieses erste Modell zeigt zunächst die Anordnung und die Interaktion – die historische Formgebung und Oberflächendetails werden anschließend anhand von Fotos ausgearbeitet.</div>
+      <a id="detail-source" href="https://www.luebeck.de/de/stadtleben/tourismus/luebeck/sehenswuerdigkeiten/bruecken-von-luebeck/puppenbruecke" target="_blank" rel="noreferrer">Historische Informationen ↗</a>
+    </section>
+    <div class="divider"></div>
+    <section>
+      <p class="list-title">Figuren und Vasen · auswählen</p>
+      <div id="object-list"></div>
+    </section>
+    <div class="footer">Hinweis: Die Positionen im Prototyp sind schematisch und noch nicht maßstabsgetreu. Grundlage für die nächste Modellstufe sind verifizierte Referenzfotos und Maße.</div>
+  </aside>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
