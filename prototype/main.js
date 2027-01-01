@@ -10,7 +10,7 @@ scene.fog = new THREE.Fog('#182631', 24, 58);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 150);
 camera.position.set(13, 9, 15);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
 // Disable realtime shadows: they cause unnecessary GPU load and visual shimmer on mobile Safari.
 renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -20,8 +20,8 @@ viewport.prepend(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1.8, 0);
-controls.enableDamping = true;
-controls.dampingFactor = 0.06;
+controls.enableDamping = false;
+controls.addEventListener('change', () => renderer.render(scene, camera));
 controls.minDistance = 5;
 controls.maxDistance = 32;
 controls.maxPolarAngle = Math.PI * 0.48;
@@ -163,24 +163,39 @@ function buildBridgeModel(bridge) {
       }
     }
   } else if(id==='tower-bridge'){
-    // Four deck sections: fixed approaches and two central bascules.
+    // Twin neo-Gothic towers with two bascules and the high-level walkways.
     for(const [x,len] of [[-5.55,6.9],[-1.05,2.1],[1.05,2.1],[5.55,6.9]]){
-      box(len,.55,3.2,steel,[x,2.2,0]);
-      box(len,.14,3.32,white,[x,2.54,0]);
+      box(len,.48,3.25,steel,[x,2.18,0]);
+      box(len,.12,3.34,white,[x,2.48,0]);
     }
-    for(const x of [-1.05,1.05]) cylinder(.16,.16,3.5,gold,[x,2.22,0],activeBridgeGroup,16);
-    for(const x of [-4.7,4.7]){
-      for(const z of [-.9,.9]){
-        box(1.05,6.2,.85,white,[x,5.25,z]);
-        box(1.28,.28,1.1,steel,[x,8.5,z]);
+    for(const x of [-4.65,4.65]){
+      // Each tower is a solid, broad masonry structure rather than four isolated posts.
+      box(1.95,6.5,3.15,white,[x,5.05,0]);
+      box(2.12,.32,3.34,steel,[x,8.46,0]);
+      box(1.48,.24,2.75,white,[x,8.72,0]);
+      for(const z of [-1.0,1.0]){
+        const roof=new THREE.Mesh(new THREE.ConeGeometry(.82,1.15,4),darkStone);
+        roof.position.set(x,9.35,z); roof.rotation.y=Math.PI/4; activeBridgeGroup.add(roof);
       }
-      box(1.9,.22,3.4,white,[x,6.3,0]);
-      // Decorative tower roofs
-      for(const z of [-.9,.9]){const roof=new THREE.Mesh(new THREE.ConeGeometry(.68,1.0,4),darkStone);roof.position.set(x,9.1,z);activeBridgeGroup.add(roof);}
+      // Gothic recessed openings on the visible front and rear faces.
+      for(const z of [-1.59,1.59]){
+        box(.62,2.5,.035,steel,[x,5.55,z]);
+        const arch=new THREE.Mesh(new THREE.TorusGeometry(.31,.075,8,20,Math.PI),darkStone);
+        arch.position.set(x,6.8,z); activeBridgeGroup.add(arch);
+      }
     }
-    for(const z of [-1.5,1.5]){tube([[-9,3,z],[-4.7,4,z],[0,3.5,z],[4.7,4,z],[9,3,z]],.045,steel);}
-    railings(18,1.55,2.95,steel);
-    box(.25,.22,3.3,gold,[0,2.55,0]);
+    // High pedestrian walkways between the towers.
+    for(const z of [-1.12,1.12]){
+      box(8.7,.32,.72,white,[0,7.35,z]);
+      for(let i=0;i<=24;i++) box(.045,.72,.045,steel,[-4.25+i*(8.5/24),7.85,z]);
+      box(8.7,.12,.12,steel,[0,8.22,z]);
+    }
+    // Bascule pivot housings and visible split between the two leaves.
+    for(const x of [-1.05,1.05]){
+      cylinder(.24,.24,3.5,gold,[x,2.18,0],activeBridgeGroup,20);
+      box(.12,.18,3.4,darkStone,[x,2.5,0]);
+    }
+    railings(18,1.58,2.88,steel);
   } else if(id==='sydney'){
     deck(18,3.2,2.15,steel);
     const archPts=[];
@@ -191,10 +206,45 @@ function buildBridgeModel(bridge) {
       tube([[x,2.55,0],[x,y,0]],.045,steel);
     }
     for(const z of [-1.55,1.55])box(18,.22,.16,steel,[0,3.0,z]);
-  } else if(id==='rialto' || id==='stari-most' || id==='ponte-vecchio' || id==='charles'){
+  } else if(id==='rialto'){
+    // Rialto: one broad, high stone arch, stepped ramps and two rows of shops.
+    const archMat=new THREE.MeshStandardMaterial({color:'#c7b99b',roughness:.9});
+    const archPts=[];
+    for(let i=0;i<=48;i++){
+      const x=-9+i*18/48;
+      archPts.push([x,.25+3.0*Math.sin(Math.PI*i/48),0]);
+    }
+    tube(archPts,.48,darkStone);
+    // Deck follows the rising and falling profile of the bridge.
+    for(let i=0;i<24;i++){
+      const x=-8.625+i*.75;
+      const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
+      const segment=box(.79,.52,3.65,archMat,[x,y+.42,0]);
+      segment.rotation.z=(3.0*Math.PI/18)*Math.cos(Math.PI*((x+9)/18));
+    }
+    for(const z of [-1.88,1.88]){
+      for(let i=0;i<=36;i++){
+        const x=-8.8+i*17.6/36;
+        const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
+        box(.12,.9,.16,paleStone,[x,y+1.05,z]);
+      }
+      tube([[-9,1.05,z],[-6,2.8,z],[0,3.65,z],[6,2.8,z],[9,1.05,z]],.12,paleStone);
+    }
+    // Distinct shop blocks and pitched roofs along both edges.
+    for(const x of [-6.6,-4.5,-2.4,2.4,4.5,6.6]){
+      const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
+      for(const z of [-1.0,1.0]){
+        box(1.65,1.35,.95,archMat,[x,y+1.42,z]);
+        box(1.78,.14,1.04,darkStone,[x,y+2.12,z]);
+        const roof=new THREE.Mesh(new THREE.ConeGeometry(.72,.62,4),darkStone);
+        roof.position.set(x,y+2.5,z); roof.rotation.y=Math.PI/4; activeBridgeGroup.add(roof);
+        box(.48,.62,.045,steel,[x,y+1.38,z+(z<0?-.49:.49)]);
+      }
+    }
+  } else if(id==='stari-most' || id==='ponte-vecchio' || id==='charles'){
     const m=id==='stari-most'?white:stone;
-    archBridge(m,id==='stari-most'?3.4:id==='rialto'?2.1:1.7,40,18,3.2);
-    if(id==='rialto'||id==='ponte-vecchio'){
+    archBridge(m,id==='stari-most'?3.4:1.7,40,18,3.2);
+    if(id==='ponte-vecchio'){
       for(const x of [-6,-3,3,6])for(const z of [-.75,.75]){
         box(1.05,1.25,1.1,paleStone,[x,3.8,z]);
         const roof=new THREE.Mesh(new THREE.ConeGeometry(.85,.55,4),darkStone);roof.position.set(x,4.7,z);activeBridgeGroup.add(roof);
@@ -241,14 +291,9 @@ function buildBridgeModel(bridge) {
     }
     railings(20,1.5,2.95,red);
   }
-  // Normalize each model for comfortable viewing while retaining the real-world
-  // width-to-length and height-to-length proportions (with a readability floor).
-  const dimensions=bridgeDimensions[id];
-  if(dimensions){
-    const rawWidth=(dimensions.width/dimensions.length)/(3/18)*2.5;
-    const rawHeight=(dimensions.height/dimensions.length)/(6.5/18);
-    activeBridgeGroup.scale.set(1,THREE.MathUtils.clamp(rawHeight,.55,1.45),THREE.MathUtils.clamp(rawWidth,.55,2.2));
-  }
+  // Geometry is authored in a consistent viewing scale. Applying real-world
+  // ratios to these schematic meshes flattened short bridges such as Puppenbrücke.
+  activeBridgeGroup.scale.set(1,1,1);
 }
 
 
@@ -514,10 +559,12 @@ function stopTour() { if ('speechSynthesis' in window) window.speechSynthesis.ca
 
 function resize(){
   const w=viewport.clientWidth,h=viewport.clientHeight;
+  if(!w||!h) return;
   camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+  renderer.render(scene,camera);
 }
-new ResizeObserver(resize).observe(viewport);resize();
+new ResizeObserver(resize).observe(viewport);
+window.addEventListener('orientationchange',()=>setTimeout(resize,250));
 chooseBridge('puppenbruecke',false);
 loading.remove();
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
-animate();
+renderer.render(scene,camera);
