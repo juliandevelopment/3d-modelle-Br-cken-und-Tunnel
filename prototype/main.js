@@ -477,67 +477,7 @@ document.querySelector('#reset').addEventListener('click',()=>{
   camera.position.set(13,9,15);controls.target.set(0,1.8,0);controls.update();
 });
 
-const tourButton = document.querySelector('#tour');
-let tourRunning = false;
-let tourToken = 0;
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-function stopTour(){
-  tourRunning=false;tourToken++;
-  if('speechSynthesis' in window) window.speechSynthesis.cancel();
-  if(tourButton){tourButton.textContent='▶ Tour starten';tourButton.classList.remove('tour-active');}
-}
-async function moveCameraTo(item, token){
-  const figureIndex=data.figures.indexOf(item);
-  let x,z;
-  if(figureIndex>=0){x=figureXs[figureIndex];z=figureIndex%2===0?-1.02:1.02;}
-  else {const p=vasePositions[data.vases.indexOf(item)];[x,z]=p;}
-  const target=new THREE.Vector3(x,4.05,z);
-  const destination=new THREE.Vector3(x-2.6,6.1,z+6.6);
-  const fromPos=camera.position.clone(),fromTarget=controls.target.clone();
-  const start=performance.now(),duration=1450;
-  await new Promise(resolve=>{
-    function frame(now){
-      if(token!==tourToken){resolve();return;}
-      const t=Math.min(1,(now-start)/duration),ease=t*t*(3-2*t);
-      camera.position.lerpVectors(fromPos,destination,ease);
-      controls.target.lerpVectors(fromTarget,target,ease);
-      controls.update();
-      if(t<1)requestAnimationFrame(frame);else resolve();
-    }
-    requestAnimationFrame(frame);
-  });
-}
-async function runTour(){
-  if(tourRunning){stopTour();return;}
-  if(!allItems.length) return;
-  tourRunning=true;const token=++tourToken;
-  tourButton.textContent='■ Tour beenden';tourButton.classList.add('tour-active');
-  // Start the first utterance directly in the button's user-gesture handler.
-  // This is important because iOS Safari may reject speech started only
-  // after an awaited camera animation.
-  const firstItem=allItems[0];
-  selectItem(firstItem,false);
-  const firstSpeech=speakItem(firstItem);
-  const firstMove=moveCameraTo(firstItem,token);
-  await Promise.all([firstSpeech,firstMove]);
-  if(token!==tourToken) return;
-  await sleep(500);
-  for(let i=1;i<allItems.length;i++){
-    if(token!==tourToken)break;
-    const item=allItems[i];
-    await moveCameraTo(item,token);
-    if(token!==tourToken)break;
-    selectItem(item,false);
-    await speakItem(item);
-    if(token!==tourToken)break;
-    await sleep(500);
-  }
-  if(token===tourToken){
-    camera.position.set(13,9,15);controls.target.set(0,1.8,0);controls.update();
-    stopTour();
-  }
-}
-tourButton.addEventListener('click',runTour);
+function stopTour() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
 
 function resize(){
   const w=viewport.clientWidth,h=viewport.clientHeight;
