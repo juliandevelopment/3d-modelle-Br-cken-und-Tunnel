@@ -219,7 +219,9 @@ function germanVoice() {
 }
 function speakItem(item) {
   if (!('speechSynthesis' in window)) return Promise.resolve();
-  window.speechSynthesis.cancel();
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  synth.resume();
   const utterance = new SpeechSynthesisUtterance(item.narration || `${item.name}. ${item.description}`);
   utterance.lang = 'de-DE';
   utterance.rate = 0.88;
@@ -227,11 +229,20 @@ function speakItem(item) {
   const voice = germanVoice();
   if (voice) utterance.voice = voice;
   return new Promise(resolve => {
-    utterance.onend = resolve;
-    utterance.onerror = resolve;
-    window.speechSynthesis.speak(utterance);
-    // Some mobile browsers do not reliably fire onend when backgrounded.
-    setTimeout(resolve, Math.max(9000, (utterance.text.length / 11) * 1000));
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(watchdog);
+      resolve();
+    };
+    // iOS Safari occasionally omits onend; use a generous fallback, not a
+    // short fixed limit that cuts off longer descriptions.
+    const watchdog = setTimeout(finish, Math.min(45000, Math.max(12000, utterance.text.length * 150)));
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    synth.speak(utterance);
+    synth.resume();
   });
 }
 if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => germanVoice();
@@ -303,17 +314,28 @@ async function moveCameraTo(item, token){
 }
 async function runTour(){
   if(tourRunning){stopTour();return;}
+  if(!allItems.length) return;
   tourRunning=true;const token=++tourToken;
   tourButton.textContent='■ Tour beenden';tourButton.classList.add('tour-active');
-  for(const item of allItems){
+  // Start the first utterance directly in the button's user-gesture handler.
+  // This is important because iOS Safari may reject speech started only
+  // after an awaited camera animation.
+  const firstItem=allItems[0];
+  selectItem(firstItem,false);
+  const firstSpeech=speakItem(firstItem);
+  const firstMove=moveCameraTo(firstItem,token);
+  await Promise.all([firstSpeech,firstMove]);
+  if(token!==tourToken) return;
+  await sleep(500);
+  for(let i=1;i<allItems.length;i++){
     if(token!==tourToken)break;
+    const item=allItems[i];
     await moveCameraTo(item,token);
     if(token!==tourToken)break;
-    selectItem(item, false);
-    // Allow the narration to finish before advancing.
-    await Promise.race([speakItem(item),sleep(10500)]);
+    selectItem(item,false);
+    await speakItem(item);
     if(token!==tourToken)break;
-    await sleep(650);
+    await sleep(500);
   }
   if(token===tourToken){
     camera.position.set(13,9,15);controls.target.set(0,1.8,0);controls.update();
