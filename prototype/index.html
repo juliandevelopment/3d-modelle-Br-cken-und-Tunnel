@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fbf6e9">
   <title>Puppenbrücke – 3D-Prototyp</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:light;--bg:#fff;--panel:#f7f9fb;--line:#d9e1e8;--muted:#647382;--gold:#9a6b27;--text:#24313b}
+    :root{color-scheme:light;--bg:#fff;--panel:#f7f9fb;--line:#e5ddcd;--muted:#647382;--gold:#9a6b27;--text:#24313b}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow:hidden}
     #app{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 340px}
      #viewport{position:relative;min-width:0;background:#fff}
@@ -18,7 +18,7 @@
     .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a642d;font-weight:700}
     h1{font:700 clamp(25px,3vw,39px) 'Playfair Display',serif;margin:7px 0 5px}
     .subtitle{color:#5d6b77;font-size:13px}
-    .hint{position:absolute;z-index:2;left:28px;bottom:22px;color:#40505c;font-size:12px;background:#ffffffdf;border:1px solid #d5dee6;border-radius:999px;padding:9px 13px;backdrop-filter:blur(8px)}
+    .hint{position:absolute;z-index:2;left:28px;bottom:22px;color:#40505c;font-size:12px;background:#fbf6e9df;border:1px solid #e3dac7;border-radius:999px;padding:9px 13px;backdrop-filter:blur(8px)}
     aside{background:var(--panel);border-left:1px solid var(--line);padding:26px 23px;overflow:auto;display:flex;flex-direction:column}
     .side-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
     #detail-title{font:600 26px 'Playfair Display',serif;margin:12px 0}
@@ -28,12 +28,12 @@
     .divider{height:1px;background:var(--line);margin:23px 0}
     .list-title{font-size:12px;color:var(--muted);margin:0 0 12px}
     #object-list{display:grid;gap:7px}
-    .object-button{width:100%;text-align:left;background:#edf1f4;border:1px solid transparent;color:#263540;padding:10px 12px;border-radius:8px;font:500 13px 'DM Sans';cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .object-button{width:100%;text-align:left;background:#f1ecdf;border:1px solid transparent;color:#263540;padding:10px 12px;border-radius:8px;font:500 13px 'DM Sans';cursor:pointer;display:flex;justify-content:space-between;align-items:center}
     .object-button:hover,.object-button.active{border-color:#b28a50;background:#fff8ec}
     .object-button span:last-child{color:#8a642d;font-size:11px}
     .footer{margin-top:auto;padding-top:24px;color:#81919a;font-size:11px;line-height:1.5}
-     #reset{position:absolute;z-index:2;top:20px;right:20px;border:1px solid #d3dce4;background:#ffffffdf;color:#33424e;border-radius:999px;padding:9px 13px;font:500 12px 'DM Sans';cursor:pointer;backdrop-filter:blur(8px)}
-    #bridge-select{position:absolute;z-index:2;top:126px;left:28px;max-width:min(330px,calc(100% - 56px));padding:10px 38px 10px 13px;border:1px solid #c9a56d;border-radius:9px;background:#ffffffed;color:#263540;font:500 13px 'DM Sans';box-shadow:0 6px 24px #0005}
+     #reset{position:absolute;z-index:2;top:20px;right:20px;border:1px solid #d3dce4;background:#fbf6e9df;color:#33424e;border-radius:999px;padding:9px 13px;font:500 12px 'DM Sans';cursor:pointer;backdrop-filter:blur(8px)}
+    #bridge-select{position:absolute;z-index:2;top:126px;left:28px;max-width:min(330px,calc(100% - 56px));padding:10px 38px 10px 13px;border:1px solid #c9a56d;border-radius:9px;background:#fbf6e9ed;color:#263540;font:500 13px 'DM Sans';box-shadow:0 6px 24px #0005}
     [hidden]{display:none!important}
     #loading{position:absolute;inset:0;display:grid;place-items:center;color:#40505c;font-size:13px;background:#fff}
     @media(max-width:760px){
@@ -79,6 +79,6 @@ header{top:max(10px,env(safe-area-inset-top));left:13px}.eyebrow{font-size:9px}h
     <div class="footer">Hinweis: Die Positionen im Prototyp sind schematisch und noch nicht maßstabsgetreu. Grundlage für die nächste Modellstufe sind verifizierte Referenzfotos und Maße.</div>
   </aside>
 </div>
-<script type="module" src="./main.js?v=20270101-3"></script>
+<script type="module" src="./main.js?v=20270101-4"></script>
 </body>
 </html>
