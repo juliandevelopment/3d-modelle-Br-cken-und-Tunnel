@@ -125,6 +125,87 @@ function archBridge(material=stone, archHeight=2.5, segments=32, span=18, width=
   }
   railings(span,1.4,3.05,darkStone);
 }
+
+let sceneryGroup = new THREE.Group();
+scene.add(sceneryGroup);
+function sceneryMesh(geometry, material, position, rotation=null, scale=null) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(...position);
+  if (rotation) mesh.rotation.set(...rotation);
+  if (scale) mesh.scale.set(...scale);
+  mesh.castShadow = false; mesh.receiveShadow = false;
+  sceneryGroup.add(mesh); return mesh;
+}
+function sceneryBox(w,h,d,color,pos) {
+  return sceneryMesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.98}),pos);
+}
+function sceneryHill(x,y,z,sx,sy,sz,color) {
+  return sceneryMesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshStandardMaterial({color,roughness:1}),[x,y,z],null,[sx,sy,sz]);
+}
+function sceneryTube(points,r,color) {
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+  return sceneryMesh(new THREE.TubeGeometry(curve,48,r,7,false),new THREE.MeshStandardMaterial({color,roughness:.9}),[0,0,0]);
+}
+function buildScenery(id) {
+  scene.remove(sceneryGroup); sceneryGroup=new THREE.Group(); scene.add(sceneryGroup);
+  const water=new THREE.MeshStandardMaterial({color:'#9dbbc4',roughness:.84});
+  const green1='#9eae8b', green2='#7f9879', green3='#b5bd91';
+  const warmStone='#c5b69a', pale='#d9cfbb', roof='#8a7770';
+  // A low horizon keeps the bridge dominant while giving each place a recognisable setting.
+  if(id==='golden-gate'){
+    sceneryMesh(new THREE.PlaneGeometry(44,20),water,[0,-.52,-7.5],[-Math.PI/2,0,0]);
+    sceneryHill(-13,1.3,-9,7,3.8,5,green2); sceneryHill(-10,1.0,-13,6,3.0,4,green1);
+    sceneryHill(13,1.4,-9,7,4.2,5,green2); sceneryHill(10,1.0,-13,6,3.0,4,green1);
+    sceneryHill(-17,2,-15,4,4,5,'#718b75'); sceneryHill(17,2,-15,4,4,5,'#718b75');
+  } else if(id==='tower-bridge' || id==='brooklyn'){
+    sceneryMesh(new THREE.PlaneGeometry(42,18),water,[0,-.53,-7],[-Math.PI/2,0,0]);
+    for(let i=0;i<13;i++){
+      const x=-15+i*2.5,h=2.2+(i%4)*.75;
+      sceneryBox(1.7,h,1.4,id==='tower-bridge'?warmStone:'#9ca7a9',[x,h/2-.55,-12]);
+      sceneryBox(1.85,.22,1.5,roof,[x,h-.48,-12]);
+      if(i%3===0) sceneryBox(.35,h+.9,.4,id==='tower-bridge'?pale:'#7f8e98',[x,h/2+.1,-12]);
+    }
+    if(id==='tower-bridge'){
+      sceneryBox(1.0,7.2,.9,warmStone,[-11,3,-11]);
+      sceneryBox(.8,8.5,.8,warmStone,[11,3.6,-11]);
+      sceneryBox(.75,1.1,.75,roof,[11,8.1,-11]);
+    }
+  } else if(id==='sydney'){
+    sceneryMesh(new THREE.PlaneGeometry(42,22),water,[0,-.54,-8],[-Math.PI/2,0,0]);
+    sceneryHill(-14,.6,-12,8,2.4,4,green1); sceneryHill(14,.6,-12,8,2.4,4,green1);
+    // Simplified Opera House sails on the distant shore.
+    for(let i=0;i<3;i++){
+      const sail=sceneryMesh(new THREE.ConeGeometry(1.35,3.3,4),new THREE.MeshStandardMaterial({color:'#eee9dc',roughness:.8}),[-8+i*1.35,1.0,-10]);
+      sail.rotation.z=.25; sail.rotation.x=.12;
+    }
+  } else if(id==='rialto' || id==='ponte-vecchio' || id==='charles' || id==='puppenbruecke'){
+    sceneryMesh(new THREE.PlaneGeometry(40,18),water,[0,-.54,-7],[-Math.PI/2,0,0]);
+    const count=id==='rialto'?10:12;
+    for(let i=0;i<count;i++){
+      const x=-14+i*2.55,h=3.0+(i%4)*.6;
+      sceneryBox(2.0,h,1.5,id==='charles'?warmStone:pale,[x,h/2-.55,-11]);
+      sceneryBox(2.08,.22,1.58,roof,[x,h-.48,-11]);
+      sceneryBox(.34,.8,.06,roof,[x,h/2-.35,-10.2]);
+      if(i%3===0) sceneryBox(.25,h+.6,.3,warmStone,[x,h/2+.15,-11]);
+    }
+    if(id==='charles'){ for(let i=0;i<4;i++) sceneryMesh(new THREE.ConeGeometry(.35,2.4,5),new THREE.MeshStandardMaterial({color:'#777c7d'}),[-9+i*6,2,-11]); }
+    if(id==='puppenbruecke'){sceneryHill(-14,.4,-11,6,2.2,4,green1);sceneryHill(14,.4,-11,6,2.2,4,green1);}
+  } else if(id==='millau'){
+    sceneryHill(-13,2,-10,8,5,5,'#899d79'); sceneryHill(13,2,-10,8,5,5,'#7c9272');
+    sceneryHill(-17,4,-15,7,6,5,'#a4ae89'); sceneryHill(17,4,-15,7,6,5,'#a4ae89');
+    sceneryTube([[-18,-.2,-8],[-9,.1,-11],[0,.0,-12],[9,.1,-11],[18,-.2,-8]],.16,'#9bbac0');
+  } else if(id==='akashi' || id==='forth'){
+    sceneryMesh(new THREE.PlaneGeometry(44,22),water,[0,-.54,-8],[-Math.PI/2,0,0]);
+    sceneryHill(-15,.8,-12,8,3,-1+5, id==='forth'?'#9cae91':'#8fae9d');
+    sceneryHill(15,.8,-12,8,3,5,id==='forth'?'#9cae91':'#8fae9d');
+    if(id==='forth'){sceneryHill(-18,1.6,-16,5,3.5,4,green2);sceneryHill(18,1.6,-16,5,3.5,4,green2);}
+  } else if(id==='stari-most'){
+    sceneryMesh(new THREE.PlaneGeometry(32,18),water,[0,-.54,-7],[-Math.PI/2,0,0]);
+    sceneryHill(-13,1.8,-10,7,4.5,5,'#9caa85');sceneryHill(13,1.8,-10,7,4.5,5,'#a6ad8c');
+    for(let i=0;i<5;i++){const x=-10+i*5;sceneryBox(1.7,2.0+(i%2),1.5,warmStone,[x,1,-11]);sceneryBox(1.8,.22,1.6,roof,[x,2.1+(i%2),-11]);}
+  }
+}
+
 function buildBridgeModel(bridge) {
   hitTargets.length=0;
   scene.remove(activeBridgeGroup);
@@ -497,6 +578,7 @@ const bridgeHighlights = {
 function chooseBridge(id, shouldSpeak=false){
   const bridge=bridgeCatalog.find(b=>b.id===id)||bridgeCatalog[0];
   stopTour();
+  buildScenery(bridge.id);
   buildBridgeModel(bridge);
   document.querySelector('h1').textContent=bridge.name;
   document.querySelector('.eyebrow').textContent=bridge.place;
@@ -505,7 +587,7 @@ function chooseBridge(id, shouldSpeak=false){
   type.textContent=bridge.kind+' · '+bridge.year;
   const dimensions=bridgeDimensions[bridge.id];
   description.textContent=bridge.description+(dimensions?`\n\nOriginalmaße (ca.): ${dimensions.length.toLocaleString('de-DE')} m Länge × ${dimensions.width.toLocaleString('de-DE')} m Breite; charakteristische Höhe ${dimensions.height.toLocaleString('de-DE')} m. Das Modell übernimmt die Größenverhältnisse, ist aber keine millimetergenaue CAD-Rekonstruktion.`:'');
-  if(shouldSpeak) speakItem({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. ${bridgeHighlights[bridge.id] || bridge.description}`});
+  if(shouldSpeak) speakItem({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. ${bridgeHighlights[bridge.id] || bridge.description}`});
   source.href=bridge.source;source.textContent='Hintergrund und Quelle ↗';
   const isPuppen=bridge.id==='puppenbruecke';
   listSection.hidden=!isPuppen;listDivider.hidden=!isPuppen;
