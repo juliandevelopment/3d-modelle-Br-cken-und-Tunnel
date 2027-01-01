@@ -1351,9 +1351,9 @@ function speakQuiz(text){
  const synth=window.speechSynthesis;
  synth.cancel();synth.resume();
  const utterance=new SpeechSynthesisUtterance(text);
- utterance.lang='de-DE';utterance.rate=0.82;utterance.pitch=1;
+ utterance.lang='de-DE';utterance.rate=0.88;utterance.pitch=1;
  const voice=germanVoice();if(voice)utterance.voice=voice;
- synth.speak(utterance);synth.resume();
+ synth.speak(utterance);
 }
 function renderQuizQuestion(){
  const item=quizQuestions[quizIndex];quizAnswered=false;
