@@ -21,6 +21,12 @@ viewport.prepend(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1.8, 0);
 controls.enableDamping = false;
+controls.enableRotate = true;
+controls.enablePan = true;
+controls.screenSpacePanning = true;
+controls.rotateSpeed = 0.9;
+controls.panSpeed = 1.0;
+controls.zoomSpeed = 1.1;
 controls.addEventListener('change', () => renderer.render(scene, camera));
 controls.minDistance = 5;
 controls.maxDistance = 32;
@@ -207,11 +213,17 @@ function buildScenery(id) {
 }
 
 // Kleine, bewusst modellhafte Maßstabsfigur: ca. 1,20 m vom Schuh bis zu den Locken.
+const scaleFigureWaveArms = [];
+
 function addScaleChild(bridgeId) {
   const group = new THREE.Group();
   const skin = new THREE.MeshStandardMaterial({color:'#986343',roughness:.88});
   const hair = new THREE.MeshStandardMaterial({color:'#30231f',roughness:.96});
-  const shirt = new THREE.MeshStandardMaterial({color:'#4c91b8',roughness:.86});
+  const shirt = new THREE.MeshStandardMaterial({color:'#b5232f',roughness:.86});
+  const vikingGold = new THREE.MeshStandardMaterial({color:'#d7ad55',metalness:.18,roughness:.7});
+  const vikingHorn = new THREE.MeshStandardMaterial({color:'#f0dfb8',roughness:.85});
+  const vikingBeard = new THREE.MeshStandardMaterial({color:'#70452c',roughness:.92});
+  const vikingStripe = new THREE.MeshStandardMaterial({color:'#e9d8b8',roughness:.9});
   const trousers = new THREE.MeshStandardMaterial({color:'#344b61',roughness:.9});
   const shoes = new THREE.MeshStandardMaterial({color:'#343638',roughness:.9});
   const orange = new THREE.MeshStandardMaterial({color:'#f28b24',roughness:.8});
@@ -233,10 +245,30 @@ function addScaleChild(bridgeId) {
   part(new THREE.CapsuleGeometry(.073,.25,4,8),trousers,[.105,.275,0]);
   part(new THREE.BoxGeometry(.43,.40,.25),shirt,[0,.655,0]);
   part(new THREE.CylinderGeometry(.065,.065,.09,12),skin,[0,.89,0]);
+  // Linker Arm locker unten; rechter Arm sitzt auf einem beweglichen Schultergelenk und winkt.
   part(new THREE.CapsuleGeometry(.065,.25,4,8),skin,[-.265,.66,0],null,[0,0,-.22]);
-  part(new THREE.CapsuleGeometry(.065,.25,4,8),skin,[.265,.66,0],null,[0,0,.22]);
   part(new THREE.SphereGeometry(.075,12,10),skin,[-.31,.48,.015]);
-  part(new THREE.SphereGeometry(.075,12,10),skin,[.31,.48,.015]);
+  const wavingArm = new THREE.Group();
+  wavingArm.position.set(.245,.82,0);
+  group.add(wavingArm);
+  const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(.063,.22,4,8),shirt);
+  upperArm.position.set(.055,.105,0);
+  upperArm.rotation.z=-.42;
+  wavingArm.add(upperArm);
+  const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(.052,.19,4,8),skin);
+  forearm.position.set(.125,.255,0);
+  forearm.rotation.z=-.5;
+  wavingArm.add(forearm);
+  const wavingHand = new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),skin);
+  wavingHand.position.set(.19,.39,.015);
+  wavingArm.add(wavingHand);
+  for(let f=0;f<4;f++){
+    const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.014,.075,3,6),skin);
+    finger.position.set(.145+f*.03,.47+(f%2)*.012,.015);
+    finger.rotation.z=-.12+f*.12;
+    wavingArm.add(finger);
+  }
+  scaleFigureWaveArms.push(wavingArm);
   // Kopf mit vielen kleinen Locken.
   part(new THREE.SphereGeometry(.155,18,14),skin,[0,1.005,0]);
   part(new THREE.SphereGeometry(.17,16,12),hair,[0,1.105,-.015],[1,.72,.95]);
@@ -251,14 +283,15 @@ function addScaleChild(bridgeId) {
     part(new THREE.SphereGeometry(.007,6,6),white,[x-.004,1.026,.157]);
   }
   part(new THREE.SphereGeometry(.025,10,8),skin,[0,.965,.15],[1.15,.72,.7]);
-  // Orange Maus-Motiv auf dem T-Shirt.
-  part(new THREE.SphereGeometry(.073,12,10),orange,[0,.69,.132],[1,.82,.22]);
-  part(new THREE.SphereGeometry(.039,10,8),orange,[-.061,.755,.135],[1,1,.28]);
-  part(new THREE.SphereGeometry(.039,10,8),orange,[.061,.755,.135],[1,1,.28]);
-  part(new THREE.SphereGeometry(.042,10,8),orange,[0,.655,.15],[1.1,.65,.3]);
-  part(new THREE.SphereGeometry(.009,8,8),dark,[-.025,.705,.155]);
-  part(new THREE.SphereGeometry(.009,8,8),dark,[.025,.705,.155]);
-  part(new THREE.SphereGeometry(.012,8,8),dark,[0,.66,.164]);
+  // Eigenes kleines Wikinger-Motiv auf rotem Pullover: Helm, Hörner und Bart.
+  part(new THREE.SphereGeometry(.067,12,10),skin,[0,.69,.137],[1,.82,.22]);
+  part(new THREE.SphereGeometry(.076,12,10),vikingGold,[0,.755,.145],[1.18,.48,.28]);
+  part(new THREE.ConeGeometry(.035,.12,8),vikingHorn,[-.083,.785,.145],null,[0,0,-.7]);
+  part(new THREE.ConeGeometry(.035,.12,8),vikingHorn,[.083,.785,.145],null,[0,0,.7]);
+  part(new THREE.ConeGeometry(.055,.10,8),vikingBeard,[0,.625,.15],null,[Math.PI,0,0]);
+  part(new THREE.BoxGeometry(.11,.025,.012),vikingStripe,[0,.71,.17]);
+  part(new THREE.SphereGeometry(.008,8,8),dark,[-.024,.69,.165]);
+  part(new THREE.SphereGeometry(.008,8,8),dark,[.024,.69,.165]);
   // Modellfahrbahn-Höhe je Brücke; die Figur ist ungefähr 1,20 m hoch.
   const deckTop={
     puppenbruecke:2.66,'golden-gate':2.49,brooklyn:2.49,
@@ -1287,4 +1320,16 @@ new ResizeObserver(resize).observe(viewport);
 window.addEventListener('orientationchange',()=>setTimeout(resize,250));
 chooseBridge('puppenbruecke',false);
 loading.remove();
+// Dezentes, dauerhaftes Winken; niedrige Bildrate hält die Animation auf Mobilgeräten leichtgewichtig.
+let waveLastFrame=0;
+function animateScaleFigure(now){
+  if(now-waveLastFrame>55){
+    waveLastFrame=now;
+    const wave=Math.sin(now*.0065);
+    for(const arm of scaleFigureWaveArms) arm.rotation.z=-.48+wave*.34;
+    renderer.render(scene,camera);
+  }
+  requestAnimationFrame(animateScaleFigure);
+}
+requestAnimationFrame(animateScaleFigure);
 renderer.render(scene,camera);
