@@ -28,6 +28,16 @@ controls.rotateSpeed = 0.9;
 controls.panSpeed = 1.0;
 controls.zoomSpeed = 1.1;
 controls.addEventListener('change', () => renderer.render(scene, camera));
+// Während einer aktiven Maus-/Touch-Geste die gesamte Bedienoberfläche ausblenden.
+let hudRestoreTimer = 0;
+controls.addEventListener('start', () => {
+  clearTimeout(hudRestoreTimer);
+  document.body.classList.add('model-interacting');
+});
+controls.addEventListener('end', () => {
+  clearTimeout(hudRestoreTimer);
+  hudRestoreTimer = setTimeout(() => document.body.classList.remove('model-interacting'), 700);
+});
 controls.minDistance = 5;
 controls.maxDistance = 32;
 controls.maxPolarAngle = Math.PI * 0.48;
@@ -363,12 +373,12 @@ function addScaleChild(bridgeId) {
     parent.add(mesh);
   }
   for(const side of [-1,1]){
-    limbBetween(woman,[side*.24,1.18,.02],[side*.31,.91,.48],.075,fur);
-    limbBetween(woman,[side*.31,.91,.48],[side*.22,.83,1.12],.052,paleSkin);
-    womanPart(woman,new THREE.SphereGeometry(.075,10,8),paleSkin,[side*.22,.83,1.13]);
+    limbBetween(woman,[side*.24,1.18,.02],[side*.31,.91,.24],.075,fur);
+    limbBetween(woman,[side*.31,.91,.24],[side*.22,.83,.52],.052,paleSkin);
+    womanPart(woman,new THREE.SphereGeometry(.075,10,8),paleSkin,[side*.22,.83,.53]);
   }
-  // Näher ans Kind heranrücken; die Hände enden dadurch genau auf Schulterhöhe.
-  woman.position.set(0,deckTop,-.65);
+  // Direkt hinter dem Kind: Mantel fast am Rücken; Arme reichen nur noch bis zu den Schultern.
+  woman.position.set(0,deckTop,-.05);
   activeBridgeGroup.add(woman);
 
   // Zweite Frau: ca. 1,75 m, rechts daneben, mit schulterlangem grauem Haar und langem hellblauem Regenmantel.
