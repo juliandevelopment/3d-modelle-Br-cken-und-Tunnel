@@ -87,13 +87,15 @@ function suspensionBridge(color='#b7aa91', towerColor=paleStone, span=18, towerH
     box(.55,.28,2.3,towerColor,[x,2.5,0]);
   }
   for(const z of [-.95,.95]){
-    const pts=[[-span/2,3.1,z],[-towerX,towerHeight+2.55,z],[0,towerHeight+1.15,z],[towerX,towerHeight+2.55,z],[span/2,3.1,z]];
+    const towerTop=towerHeight+2.55;
+    const pts=[[-span/2,3.1,z],[-towerX,towerTop,z],[0,4.0,z],[towerX,towerTop,z],[span/2,3.1,z]];
     tube(pts,.075,cableMat);
     for(let i=0;i<=28;i++){
-      const x=-span/2+i*span/28;
-      const sag=1.0+Math.max(0,1-Math.abs(x)/towerX)*towerHeight*.0;
-      const topY=3.1+(towerHeight-.0)*Math.max(0,1-Math.abs(x)/towerX);
-      tube([[x,2.55,z],[x,Math.max(2.9,topY),z]],.018,cableMat);
+      const x=-span/2+i*span/28, ax=Math.abs(x);
+      let topY;
+      if(ax<=towerX) topY=4.0+(towerTop-4.0)*(ax/towerX);
+      else topY=towerTop+(3.1-towerTop)*((ax-towerX)/(span/2-towerX));
+      tube([[x,2.55,z],[x,topY,z]],.018,cableMat);
     }
   }
   railings(span,1.35,2.95,cableMat);
