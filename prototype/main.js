@@ -652,7 +652,29 @@ function buildBridgeModel(bridge) {
       }
       railings(18,1.4,3.05,darkStone);
     } else {
-      archBridge(m,1.82,48,18,3.2);
+      // Stari Most: a single elegant humpbacked arch with a roadway that rises to its crown.
+      for(const z of [-1.08,1.08]){
+        const arch=[];
+        for(let k=0;k<=48;k++){
+          const t=k/48,x=-9+18*t;
+          arch.push([x,.18+2.42*Math.sin(Math.PI*t),z]);
+        }
+        tube(arch,.30,new THREE.MeshStandardMaterial({color:'#aaa99e',roughness:.96}));
+      }
+      for(let k=0;k<24;k++){
+        const x=-8.625+k*.75;
+        const y=2.35+.55*(1-Math.abs(x)/9);
+        const slab=box(.79,.52,3.2,white,[x,y,0]);
+        slab.rotation.z=-.0611*Math.sign(x);
+      }
+      for(const z of [-1.62,1.62]){
+        for(let k=0;k<24;k++){
+          const x=-8.625+k*.75, y=2.35+.55*(1-Math.abs(x)/9);
+          box(.78,.76,.22,white,[x,y+.55,z]);
+        }
+      }
+      tube([[-9,3.15,-1.62],[-4.5,3.48,-1.62],[0,3.70,-1.62],[4.5,3.48,-1.62],[9,3.15,-1.62]],.11,white);
+      tube([[-9,3.15,1.62],[-4.5,3.48,1.62],[0,3.70,1.62],[4.5,3.48,1.62],[9,3.15,1.62]],.11,white);
     }
     if(id==='ponte-vecchio'){
       for(const x of [-6,-3,3,6])for(const z of [-.75,.75]){
@@ -715,7 +737,7 @@ function buildBridgeModel(bridge) {
         const star=addMesh(new THREE.SphereGeometry(.055,8,6),gold,[nepomukX+Math.cos(a)*.38,4.98,-1.82+Math.sin(a)*.12]);
       }
     }
-    if(id==='stari-most')box(18,.12,3.6,white,[0,2.65,0]);
+
   } else if(id==='millau'){
     deck(20,3.2,3.2,steel);
     for(const x of [-9,-6,-3,0,3,6,9]){
@@ -868,17 +890,18 @@ function buildBridgeModel(bridge) {
     }
   }
   if(id==='stari-most'){
-    for(const z of [-1.55,1.55]){
-      box(18,.55,.24,white,[0,2.95,z]);
+    // Separate pale coping stones and paving slabs follow the humpbacked deck profile.
+    for(const z of [-1.62,1.62]){
       for(let i=0;i<=24;i++){
         const x=-8.8+i*17.6/24;
-        box(.55,.18,.28,paleStone,[x,3.3,z]);
+        const y=2.35+.55*(1-Math.abs(x)/9);
+        box(.55,.18,.28,paleStone,[x,y+1.02,z]);
       }
     }
-    for(let i=0;i<18;i++){
-      const x=-8.5+i;
-      const y=.25+3.0*Math.sin(Math.PI*((x+9)/18));
-      box(.78,.28,3.25,paleStone,[x,y+.12,0]);
+    for(let i=0;i<24;i++){
+      const x=-8.625+i*.75;
+      const y=2.35+.55*(1-Math.abs(x)/9);
+      box(.68,.09,3.05,paleStone,[x,y+.29,0]);
     }
   }
 
