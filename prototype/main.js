@@ -477,9 +477,9 @@ function buildBridgeModel(bridge) {
     const vasePositions=[[-6,1.02],[-2,1.02],[2,-1.02],[6,-1.02]];
     data.vases.forEach((item,i)=>createVase(item,...vasePositions[i]));
   } else if(id==='golden-gate'){
-    suspensionBridge('#c64e35',red,19,6.6,5.8,false,'#c64e35');
+    suspensionBridge('#c64e35',red,30,6.6,9.6,false,'#c64e35');
     // Art-Deco cross-bracing and iconic orange towers.
-    for(const x of [-5.8,5.8]){
+    for(const x of [-9.6,9.6]){
       for(const z of [-.96,.96]) box(.22,6.6,.22,red,[x,5.45,z]);
       for(const y of [3.25,5.2,7.15,8.0]) box(.22,.2,2.2,red,[x,y,0]);
       tube([[x,3.3,-.96],[x,5.2,.96]],.065,red);
@@ -489,14 +489,14 @@ function buildBridgeModel(bridge) {
     }
     // Exposed stiffening truss under the roadway, visible from a low camera angle.
     for(const z of [-1.34,1.34]){
-      tube([[-9.4,1.72,z],[9.4,1.72,z]],.075,red);
-      for(let k=0;k<24;k++){
-        const x=-9.2+k*.8, nx=x+.8;
+      tube([[-14.8,1.72,z],[14.8,1.72,z]],.075,red);
+      for(let k=0;k<36;k++){
+        const x=-14.4+k*.8, nx=x+.8;
         tube([[x,2.08,z],[nx,1.72,z]],.042,red);
         tube([[x,1.72,z],[nx,2.08,z]],.042,red);
       }
     }
-    for(let x=-9;x<=9;x+=1.6) box(.08,.34,2.7,red,[x,1.82,0]);
+    for(let x=-14.4;x<=14.4;x+=1.6) box(.08,.34,2.7,red,[x,1.82,0]);
   } else if(id==='brooklyn'){
     suspensionBridge('#827c70',stone,18,5.5,5.6,true);
     for(const x of [-5.6,5.6]){
@@ -771,19 +771,45 @@ function buildBridgeModel(bridge) {
       box(1.0,.22,2.2,steel,[x,10.2,0]);
     }
   } else if(id==='forth'){
+    // Drei massive Doppelausleger-Türme auf jeweils vier Granitpfeilern.
     deck(20,3.2,2.2,red);
-    for(const x of [-6.2,0,6.2]){
-      box(2.35,2.8,3.2,darkStone,[x,.95,0]);
-      box(2.55,.28,3.35,paleStone,[x,2.48,0]);
-      for(const z of [-1.0,1.0]){
-        box(.55,7.8,.55,red,[x,6.1,z]);
-        tube([[x-2.7,2.6,z],[x,9.8,z],[x+2.7,2.6,z]],.16,red);
-        for(let k=0;k<8;k++){
-          const xx=x-2.4+k*.68;
-          tube([[xx,2.5,z],[x,9.8-Math.abs(xx-x)*1.5,z]],.09,red);
+    const towerXs=[-6.2,0,6.2];
+    for(const x of towerXs){
+      for(const dx of [-.48,.48]) for(const z of [-1.05,1.05]){
+        box(.82,2.35,.82,darkStone,[x+dx,1.18,z]);
+        box(.9,.18,.9,paleStone,[x+dx,2.42,z]);
+        tube([[x+dx,2.55,z],[x+dx,10.0,z]],.19,red);
+      }
+      for(const z of [-1.05,1.05]){
+        tube([[x-.48,3.1,z],[x+.48,9.8,z]],.105,red);
+        tube([[x+.48,3.1,z],[x-.48,9.8,z]],.105,red);
+        box(1.2,.3,.22,red,[x,10.0,z]);
+        for(const side of [-1,1]){
+          const tip=x+side*2.45;
+          tube([[x,9.65,z],[tip,4.15,z]],.17,red);
+          tube([[x,3.05,z],[tip,2.85,z]],.13,red);
+          for(let k=0;k<6;k++){
+            const t0=k/6,t1=(k+1)/6;
+            const xa=x+side*2.45*t0, xb=x+side*2.45*t1;
+            const topA=9.65-(9.65-4.15)*t0, topB=9.65-(9.65-4.15)*t1;
+            const botA=3.05-.20*t0, botB=3.05-.20*t1;
+            tube([[xa,topA,z],[xb,topB,z]],.085,red);
+            tube([[xa,botA,z],[xb,botB,z]],.075,red);
+            tube([[xa,botA,z],[xb,topB,z]],.09,red);
+            if(k%2===0) tube([[xa,topA,z],[xb,botB,z]],.075,red);
+          }
         }
       }
-      box(1.1,.35,2.7,red,[x,9.9,0]);
+      box(1.35,.3,2.9,red,[x,10.18,0]);
+    }
+    for(const left of [-3.75,2.45]){
+      const right=left+1.3;
+      for(const z of [-1.05,1.05]){
+        tube([[left,3.05,z],[right,3.05,z]],.10,red);
+        tube([[left,3.85,z],[right,3.85,z]],.10,red);
+        tube([[left,3.05,z],[right,3.85,z]],.08,red);
+        tube([[left,3.85,z],[right,3.05,z]],.08,red);
+      }
     }
     railings(20,1.5,2.95,red);
   }
@@ -874,22 +900,7 @@ function buildBridgeModel(bridge) {
       box(1.4,1.1,2.6,darkStone,[x*1.55,.55,0]);
     }
   }
-  if(id==='forth'){
-    // Repeated diagonal web members and transverse cross-girders make the
-    // three cantilever units read as a continuous riveted truss.
-    for(const x of [-6.2,0,6.2]){
-      for(const z of [-1.0,1.0]){
-        for(let k=0;k<8;k++){
-          const xx=x-2.55+k*.72;
-          const yy=2.65+Math.max(0,1.1-Math.abs(xx-x)*.35);
-          tube([[xx,yy,z],[xx+.7,9.55-Math.abs(xx-x)*1.25,z]],.075,red);
-          box(.11,.11,.11,darkStone,[xx,yy,z]);
-        }
-      }
-      for(const y of [3.2,5.3,7.4,9.6]) box(.18,.18,2.6,red,[x,y,0]);
-    }
-    for(const x of [-6.2,0,6.2]) for(const z of [-1,1]) box(.18,7.7,.18,darkStone,[x,6.0,z]);
-  }
+  // Former simplified Forth truss detail removed; the cantilever lattice is built in the main model.
   if(id==='charles'){
     for(const x of [-7,-4,-1,2,5,8]){
       box(.72,1.05,.72,stone,[x,3.55,0]);
@@ -928,10 +939,12 @@ function buildBridgeModel(bridge) {
   };
   if(roadY[id]){
     const y=roadY[id];
-    box(18,.055,.10,id==='golden-gate'?red:darkStone,[0,y,-1.34]);
-    box(18,.055,.10,id==='golden-gate'?red:darkStone,[0,y,1.34]);
-    for(let i=0;i<18;i++){
-      const x=-8.5+i;
+    const roadLength=id==='golden-gate'?30:18;
+    box(roadLength,.055,.10,id==='golden-gate'?red:darkStone,[0,y,-1.34]);
+    box(roadLength,.055,.10,id==='golden-gate'?red:darkStone,[0,y,1.34]);
+    const jointCount=id==='golden-gate'?30:18;
+    for(let i=0;i<jointCount;i++){
+      const x=-roadLength/2+.5+i*(roadLength/jointCount);
       box(.48,.025,.075,paleStone,[x,y+.035,0]);
       if(i%2===0){
         box(.08,.025,.09,paleStone,[x,y+.035,-.72]);
@@ -941,7 +954,7 @@ function buildBridgeModel(bridge) {
   }
   if(id==='golden-gate'){
     // More recognisable Art-Deco tower caps, inset panels and cross-bracing.
-    for(const x of [-5.8,5.8]){
+    for(const x of [-9.6,9.6]){
       for(const z of [-.97,.97]){
         box(.3,.34,.38,red,[x,8.85,z]);
         box(.38,.12,.46,red,[x,9.08,z]);
@@ -1037,20 +1050,7 @@ function buildBridgeModel(bridge) {
       tube([[-9.8,3.05,z],[-6.2,10.2,z],[0,4.05,z],[6.2,10.2,z],[9.8,3.05,z]],.045,steel);
     }
   }
-  if(id==='forth'){
-    // Dense riveted gusset plates and top chords across all three cantilevers.
-    for(const x of [-6.2,0,6.2]){
-      for(const z of [-1,1]){
-        box(5.5,.18,.18,red,[x,9.65,z]);
-        for(let k=0;k<7;k++){
-          const xx=x-2.4+k*.8;
-          box(.16,.16,.12,darkStone,[xx,2.8,z]);
-          box(.16,.16,.12,darkStone,[xx,9.65,z]);
-        }
-      }
-      box(1.35,.24,2.85,red,[x,10.12,0]);
-    }
-  }
+  // Former simplified Forth gusset block removed; gussets are integrated in the main model.
   if(id==='charles'){
     // More pronounced balustrade caps and plinths below the statues.
     for(const z of [-1.48,1.48]){
@@ -1408,7 +1408,7 @@ function chooseBridge(id, shouldSpeak=false){
     });
   }
   camera.position.set(13,9,15);controls.target.set(0,2.5,0);controls.update();
-  if(shouldSpeak) playBridgeTour({name:bridge.name,narration:`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. Konstruktionsprinzip: ${bridgePrinciples[bridge.id] || bridge.description} ${bridgeHighlights[bridge.id] || ''}`});
+  if(shouldSpeak) playBridgeTour({name:bridge.name,narration:`${bridge.id==='sydney'?'Sydney Harbour Brücke':bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. Konstruktionsprinzip: ${bridgePrinciples[bridge.id] || bridge.description} ${bridgeHighlights[bridge.id] || ''}`});
 }
 bridgeCatalog.forEach(b=>{const option=document.createElement('option');option.value=b.id;option.textContent=b.name;bridgeSelect.append(option);});
 bridgeSelect.addEventListener('change',()=>chooseBridge(bridgeSelect.value,true));
@@ -1423,7 +1423,7 @@ async function runAutoplay(){
     if(!autoplayActive||run!==autoplayToken) break;
     bridgeSelect.value=bridge.id;
     chooseBridge(bridge.id,false);
-    const narration=`${bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. Konstruktionsprinzip: ${bridgePrinciples[bridge.id] || bridge.description} ${bridgeHighlights[bridge.id] || ''}`;
+    const narration=`${bridge.id==='sydney'?'Sydney Harbour Brücke':bridge.name}. Brückentyp: ${bridge.kind}. Sie liegt in ${bridge.place}. Baujahr: ${bridge.year}. Konstruktionsprinzip: ${bridgePrinciples[bridge.id] || bridge.description} ${bridgeHighlights[bridge.id] || ''}`;
     await playBridgeTour({name:bridge.name,narration});
   }
   if(run===autoplayToken){
@@ -1445,13 +1445,10 @@ window.addEventListener('keydown',event=>{if(event.key==='Escape'&&autoplayActiv
 function germanVoice() {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices();
-  const german = voices.filter(v => /^de(-|_)/i.test(v.lang));
-  // Prefer higher-quality installed/remote voices and Siri voices where iOS exposes them.
-  return german.find(v => /siri|premium|enhanced|natural|neural/i.test(v.name))
-    || german.find(v => /anna|petra|markus|helena/i.test(v.name))
-    || german.find(v => /de-DE/i.test(v.lang) && !v.localService)
-    || german.find(v => /de-DE/i.test(v.lang))
-    || german[0]
+  const germanDE = voices.filter(v => /^de-DE$/i.test(v.lang));
+  return germanDE.find(v => /siri|premium|enhanced|natural|neural/i.test(v.name))
+    || germanDE.find(v => v.localService)
+    || germanDE[0]
     || null;
 }
 function speakItem(item) {
@@ -1459,25 +1456,27 @@ function speakItem(item) {
   const synth = window.speechSynthesis;
   synth.cancel();
   synth.resume();
-  const utterance = new SpeechSynthesisUtterance(item.narration || `${item.name}. ${item.description}`);
+  const rawText = item.narration || `${item.name}. ${item.description}`;
+  const text = String(rawText).replace(/<[^>]*>/g,' ').replace(/&(?:nbsp|amp|quot|#39);/g,' ').replace(/\\s+/g,' ').trim();
+  const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'de-DE';
-  utterance.rate = 0.82;
+  utterance.rate = 0.88;
   utterance.pitch = 1.0;
   const voice = germanVoice();
   if (voice) utterance.voice = voice;
   return new Promise(resolve => {
     let finished = false;
+    let watchdog;
     const finish = () => {
       if (finished) return;
       finished = true;
       clearTimeout(watchdog);
       resolve();
     };
-    const watchdog = setTimeout(finish, Math.min(75000, Math.max(18000, utterance.text.length * 220)));
+    watchdog = setTimeout(finish, Math.min(90000, Math.max(20000, utterance.text.length * 240)));
     utterance.onend = finish;
     utterance.onerror = finish;
     synth.speak(utterance);
-    synth.resume();
   });
 }
 let tourFrame = 0;
